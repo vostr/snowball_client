@@ -1,15 +1,9 @@
-/**
- * Based on Web Socket implementation in web-socket-js by Hiroshi Ichikawa 
- * from https://github.com/gimite/web-socket-js
- * Modified by Matt Kane to run outside the context of flash-js bridge swf
- **/
-
 // Copyright: Hiroshi Ichikawa <http://gimite.net/en/>
 // License: New BSD License
 // Reference: http://dev.w3.org/html5/websockets/
 // Reference: http://tools.ietf.org/html/draft-hixie-thewebsocketprotocol-76
 
-package com.clevr.socket {
+package {
 
 import flash.display.*;
 import flash.events.*;
@@ -27,13 +21,8 @@ import com.hurlant.crypto.tls.TLSConfig;
 import com.hurlant.crypto.tls.TLSEngine;
 import com.hurlant.crypto.tls.TLSSecurityParameters;
 import com.gsolo.encryption.MD5;
-import com.gimite.WebSocketStateEvent;
 
-[Event(name="message", type="flash.events.Event")]
-[Event(name="open", type="flash.events.Event")]
-[Event(name="close", type="flash.events.Event")]
-[Event(name="error", type="flash.events.Event")]
-//[Event(name="stateChange", type="WebSocketStateEvent")]
+[Event(name="event", type="flash.events.Event")]
 public class WebSocket extends EventDispatcher {
   
   private static var CONNECTING:int = 0;
@@ -45,6 +34,7 @@ public class WebSocket extends EventDispatcher {
   private var tlsSocket:TLSSocket;
   private var tlsConfig:TLSConfig;
   private var socket:Socket;
+  private var main:IWebSocketWrapper;
   private var url:String;
   private var scheme:String;
   private var host:String;
@@ -53,27 +43,27 @@ public class WebSocket extends EventDispatcher {
   private var origin:String;
   private var protocol:String;
   private var buffer:ByteArray = new ByteArray();
-  private var dataQueue:Array;
+  private var eventQueue:Array = [];
   private var headerState:int = 0;
   private var readyState:int = CONNECTING;
-  private var bufferedAmount:int = 0;
   private var headers:String;
   private var noiseChars:Array;
   private var expectedDigest:String;
 
   public function WebSocket(
-      url:String, protocol:String,
+      main:IWebSocketWrapper, url:String, protocol:String,
       proxyHost:String = null, proxyPort:int = 0,
       headers:String = null) {
+    this.main = main;
     initNoiseChars();
     this.url = url;
     var m:Array = url.match(/^(\w+):\/\/([^\/:]+)(:(\d+))?(\/.*)?$/);
-    if (!m) onFatal("SYNTAX_ERR: invalid url: " + url);
+    if (!m) main.fatal("SYNTAX_ERR: invalid url: " + url);
     this.scheme = m[1];
     this.host = m[2];
     this.port = parseInt(m[4] || "80");
-	this.origin = 'http://' + this.host + ':' + this.port + '/';
     this.path = m[5] || "/";
+    this.origin = main.getOrigin();
     this.protocol = protocol;
     // if present and not the empty string, headers MUST end with \r\n
     // headers should be zero or more complete lines, for example
@@ -82,7 +72,7 @@ public class WebSocket extends EventDispatcher {
     
     if (proxyHost != null && proxyPort != 0){
       if (scheme == "wss") {
-        onFatal("wss with proxy is not supported");
+        main.fatal("wss with proxy is not supported");
       }
       var proxySocket:RFC2817Socket = new RFC2817Socket();
       proxySocket.setProxyInfo(proxyHost, proxyPort);
@@ -112,29 +102,27 @@ public class WebSocket extends EventDispatcher {
   }
   
   public function send(encData:String):int {
-    var data:String = encData;
+    var data:String = decodeURIComponent(encData);
     if (readyState == OPEN) {
       socket.writeByte(0x00);
       socket.writeUTFBytes(data);
       socket.writeByte(0xff);
       socket.flush();
+      main.log("sent: " + data);
       return -1;
-    } else if (readyState == CLOSED) {
+    } else if (readyState == CLOSING || readyState == CLOSED) {
       var bytes:ByteArray = new ByteArray();
       bytes.writeUTFBytes(data);
-      bufferedAmount += bytes.length; // not sure whether it should include \x00 and \xff
-      // We use return value to let caller know bufferedAmount because we cannot fire
-      // stateChange event here which causes weird error:
-      // > You are trying to call recursively into the Flash Player which is not allowed.
-      return bufferedAmount;
+      return bytes.length; // not sure whether it should include \x00 and \xff
     } else {
-      onFatal("INVALID_STATE_ERR: invalid state");
+      main.fatal("invalid state");
       return 0;
     }
   }
   
   public function close():void {
-    dataQueue = [];
+    main.log("close");
+    eventQueue = [];
     try {
       if (readyState == OPEN) {
         socket.writeByte(0xff);
@@ -149,23 +137,19 @@ public class WebSocket extends EventDispatcher {
     // We do something equivalent in JavaScript WebSocket#close instead.
   }
   
-  public function getReadyState():int {
-    return readyState;
-  }
-  
-  public function getBufferedAmount():int {
-    return bufferedAmount;
-  }
-  
   private function onSocketConnect(event:Event):void {
+    main.log("connected");
+
     if (scheme == "wss") {
-      trace("starting SSL/TLS");
+      main.log("starting SSL/TLS");
       tlsSocket.startTLS(rawSocket, host, tlsConfig);
     }
     
-    dataQueue = [];
     var hostValue:String = host + (port == 80 ? "" : ":" + port);
     var cookie:String = "";
+    if (main.getCallerHost() == host) {
+      cookie = ExternalInterface.call("function(){return document.cookie}");
+    }
     var key1:String = generateKey();
     var key2:String = generateKey();
     var key3:String = generateKey3();
@@ -187,17 +171,17 @@ public class WebSocket extends EventDispatcher {
       "{6}" +
       "\r\n",
       path, hostValue, origin, cookie, key1, key2, opt);
-    trace("request header:\n" + req);
+    main.log("request header:\n" + req);
     socket.writeUTFBytes(req);
-    trace("sent key3: " + key3);
+    main.log("sent key3: " + key3);
     writeBytes(key3);
     socket.flush();
   }
 
   private function onSocketClose(event:Event):void {
+    main.log("closed");
     readyState = CLOSED;
-    notifyStateChange();
-    dispatchEvent(new Event("close"));
+    fireEvent({type: "close"}, true);
   }
 
   private function onSocketIoError(event:IOErrorEvent):void {
@@ -221,17 +205,13 @@ public class WebSocket extends EventDispatcher {
     }
     onError(message);
   }
-
-  private function onFatal(message:String):void {
-  	throw new Error(message);
-  }
   
   private function onError(message:String):void {
     var state:int = readyState;
     if (state == CLOSED) return;
+    main.error(message);
     close();
-    notifyStateChange();
-    dispatchEvent(new Event(state == CONNECTING ? "close" : "error"));
+    fireEvent({type: state == CONNECTING ? "close" : "error"}, true);
   }
 
   private function onSocketData(event:ProgressEvent):void {
@@ -249,7 +229,7 @@ public class WebSocket extends EventDispatcher {
         }
         if (headerState == 4) {
           var headerStr:String = readUTFBytes(buffer, 0, pos + 1);
-          trace("response header:\n" + headerStr);
+          main.log("response header:\n" + headerStr);
           if (!validateHeader(headerStr)) return;
           removeBufferBefore(pos + 1);
           pos = -1;
@@ -257,7 +237,7 @@ public class WebSocket extends EventDispatcher {
       } else if (headerState == 4) {
         if (pos == 15) {
           var replyDigest:String = readBytes(buffer, 0, 16);
-          trace("reply digest: " + replyDigest);
+          main.log("reply digest: " + replyDigest);
           if (replyDigest != expectedDigest) {
             onError("digest doesn't match: " + replyDigest + " != " + expectedDigest);
             return;
@@ -266,8 +246,7 @@ public class WebSocket extends EventDispatcher {
           removeBufferBefore(pos + 1);
           pos = -1;
           readyState = OPEN;
-          notifyStateChange();
-          dispatchEvent(new Event("open"));
+          fireEvent({type: "open"}, true);
         }
       } else {
         if (buffer[pos] == 0xff && pos > 0) {
@@ -276,27 +255,24 @@ public class WebSocket extends EventDispatcher {
             return;
           }
           var data:String = readUTFBytes(buffer, 1, pos - 1);
-          dataQueue.push(data);
-          dispatchEvent(new Event("message"));
+          main.log("received: " + data);
+          fireEvent({type: "message", data: encodeURIComponent(data)}, false);
           removeBufferBefore(pos + 1);
           pos = -1;
         } else if (pos == 1 && buffer[0] == 0xff && buffer[1] == 0x00) { // closing
-          trace("received closing packet");
+          main.log("received closing packet");
           removeBufferBefore(pos + 1);
           pos = -1;
           close();
-          notifyStateChange();
-          dispatchEvent(new Event("close"));
+          fireEvent({type: "close"}, true);
         }
       }
     }
   }
 
-  public function readSocketData():Array {
-    var q:Array = dataQueue;
-    if (dataQueue.length > 0) {
-      dataQueue = [];
-    }
+  public function receiveEvents():Array {
+    var q:Array = eventQueue;
+    eventQueue = [];
     return q;
   }
   
@@ -359,8 +335,12 @@ public class WebSocket extends EventDispatcher {
     buffer = nextBuffer;
   }
   
-  private function notifyStateChange():void {
-    dispatchEvent(new WebSocketStateEvent("stateChange", readyState, bufferedAmount));
+  private function fireEvent(event:Object, stateChanged:Boolean):void {
+    if (stateChanged) {
+      event.readyState = readyState;
+    }
+    eventQueue.push(event);
+    dispatchEvent(new Event("event"));
   }
   
   private function initNoiseChars():void {
@@ -464,7 +444,7 @@ public class WebSocket extends EventDispatcher {
     for (var i:int = 0; i < bytes.length; ++i) {
       output += bytes.charCodeAt(i).toString() + ", ";
     }
-    trace(output);
+    main.log(output);
   }
   
 }

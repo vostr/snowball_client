@@ -5,9 +5,12 @@
  * Time: 22:42
  * To change this template use File | Settings | File Templates.
  */
-package command {
+package command.base {
 public class BaseCommand {
-    public function BaseCommand() {
+    protected var _data:Object;
+
+    public function BaseCommand(data:Object) {
+        _data = data;
     }
 
     public function execute():void
