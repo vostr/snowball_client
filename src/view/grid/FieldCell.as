@@ -42,13 +42,20 @@ package view.grid {
             graphics.clear();
             graphics.beginFill(getColor(), 0.5);
             graphics.lineStyle(6, 0xFFFFFF, 0.05);
-            graphics.moveTo(0, -50);
-            graphics.lineTo(45, -25);
-            graphics.lineTo(45, 25);
-            graphics.lineTo(0, 50);
-            graphics.lineTo(-45, 25);
-            graphics.lineTo(-45, -25);
-            graphics.lineTo(0, -50);
+            graphics.moveTo(-50, 0);
+            graphics.lineTo(-25, 45);
+            graphics.lineTo(25, 45);
+            graphics.lineTo(50, 0);
+            graphics.lineTo(25, -45);
+            graphics.lineTo(-25, -45);
+            graphics.lineTo(-50, 0);
+//            graphics.moveTo(0, -50);
+//            graphics.lineTo(45, -25);
+//            graphics.lineTo(45, 25);
+//            graphics.lineTo(0, 50);
+//            graphics.lineTo(-45, 25);
+//            graphics.lineTo(-45, -25);
+//            graphics.lineTo(0, -50);
             graphics.endFill();
             this.scaleX = this.scaleY = _scale;
         }
