@@ -57,7 +57,8 @@ public class Player extends Sprite {
                 var oneMoveFullTime:Number = movesFullTime / movesLength;
 
                 var pointFrom:Point = vo.move.path[Math.floor(movesCurrentTime / oneMoveFullTime)] as Point;
-                var pointTo:Point = vo.move.path[Math.floor(movesCurrentTime / oneMoveFullTime) + 1] as Point;
+                var pointToIndex:Number = Math.min(Math.floor(movesCurrentTime / oneMoveFullTime) + 1, vo.move.path.length-1);
+                var pointTo:Point = vo.move.path[pointToIndex] as Point;
                 var curTimePosPerc:Number = (movesCurrentTime % oneMoveFullTime) / oneMoveFullTime;
 
                 pointFrom = Field.convertPosToCoo(pointFrom);
@@ -66,16 +67,10 @@ public class Player extends Sprite {
                 var newX:Number = pointFrom.x + (pointTo.x - pointFrom.x) * curTimePosPerc;
                 var newY:Number = pointFrom.y + (pointTo.y - pointFrom.y) * curTimePosPerc;
 
-                trace(JSON.encode(pointFrom), JSON.encode(pointTo), curTimePosPerc);
                 coo = new Point(newX, newY);
             }
         }
 
-        //2:
-//        var newPoint:Point = vo.move.getCurrentPos();
-//        if (newPoint) {
-//            Field.setPosToPlayer(this, newPoint);
-//        }
     }
 
     public function set move(moveVO:MoveVO):void

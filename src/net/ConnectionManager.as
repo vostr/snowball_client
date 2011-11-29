@@ -6,49 +6,111 @@
  * To change this template use File | Settings | File Templates.
  */
 package net {
-import com.pnwrain.flashsocket.FlashSocket;
-import com.pnwrain.flashsocket.events.FlashSocketEvent;
+    import com.adobe.serialization.json.JSON;
+    import com.pnwrain.flashsocket.FlashSocket;
+    import com.pnwrain.flashsocket.events.FlashSocketEvent;
 
-import command.netReceive.DeletePlayerEvent;
+    import command.Controller;
 
-import command.netReceive.InitEvent;
-import command.netReceive.MovePlayerEvent;
-import command.netReceive.AddPlayerEvent;
+    import command.netReceive.DeletePlayerEvent;
+    import command.netReceive.InitEvent;
+    import command.netReceive.MovePlayerEvent;
+    import command.netReceive.AddPlayerEvent;
 
-public class ConnectionManager {
-    static private var _socket:FlashSocket;
+    import model.GameModel;
 
-    static public function init():void {
-//        _socket = new FlashSocket('localhost:1234');
-        _socket = new FlashSocket('192.168.1.45:1234');
-        _socket.addEventListener(FlashSocketEvent.CONNECT, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.CONNECT_ERROR, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.IO_ERROR, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.CLOSE, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.DISCONNECT, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.SECURITY_ERROR, socketEvent);
-        _socket.addEventListener(FlashSocketEvent.MESSAGE, socketEvent);
+    import view.DisplayManager;
 
-        registerNetReceiveCommand('init', InitEvent);
-        registerNetReceiveCommand('movePlayer', MovePlayerEvent);
-        registerNetReceiveCommand('addPlayer', AddPlayerEvent);
-        registerNetReceiveCommand('deletePlayer', DeletePlayerEvent);
+    public class ConnectionManager {
+        static private var _socket:FlashSocket;
+        static private var _host:String;
+
+        static public const CMD_SEND_MOVE_PLAYER:String = 'movePlayer';
+
+        static public function init(host:String = ''):void
+        {
+            _host = host;
+
+            if (host.length > 0) {
+                _socket = new FlashSocket(host);
+                _socket.addEventListener(FlashSocketEvent.CONNECT, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.CONNECT_ERROR, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.IO_ERROR, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.CLOSE, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.DISCONNECT, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.SECURITY_ERROR, socketEvent);
+                _socket.addEventListener(FlashSocketEvent.MESSAGE, socketEvent);
+
+                registerNetReceiveCommand('init', InitEvent);
+                registerNetReceiveCommand('movePlayer', MovePlayerEvent);
+                registerNetReceiveCommand('addPlayer', AddPlayerEvent);
+                registerNetReceiveCommand('deletePlayer', DeletePlayerEvent);
+            } else {
+                Controller.execute(InitEvent, {
+                    timestamp:1000,
+                    field:{
+                        width:7,
+                        height:7,
+                        cells:[
+                            [0,0,0,0,1,0,1],
+                            [0,0,0,0,1,1,0],
+                            [0,0,0,0,0,0,0],
+                            [0,0,0,0,0,0,0],
+                            [0,0,1,0,0,0,0],
+                            [1,1,0,0,0,0,0],
+                            [1,1,1,1,1,1,1]
+                        ]},
+                    myId:'1',
+                    players:[
+                        {id:'1', name:'Player 1', move:{id:'1',startTime:1000,endTime:4000,path:[
+                            {x:0,y:0},
+                            {x:1,y:0},
+                            {x:2,y:0},
+                            {x:2,y:1}
+                        ]}},
+                        {id:'2', name:'Player 2', move:{id:'2',startTime:0,endTime:0,path:[
+                            {x:1,y:1}
+                        ]}},
+                        {id:'3', name:'Player 3', move:{id:'3',startTime:4000,endTime:0,path:[
+                            {x:2,y:2}
+                        ]}}
+                    ]
+                });
+            }
+        }
+
+        static private function registerNetReceiveCommand(eventName:String, controller:Class):void
+        {
+            var bridge:NetReceiveCommandBridge = new NetReceiveCommandBridge(eventName, controller);
+            _socket.addEventListener(bridge.eventName, bridge.callBack);
+        }
+
+        static public function send(cmd:String, obj:Object):void
+        {
+            if (_host.length > 0) {
+                _socket.send(obj, cmd);
+            } else {
+                trace('SEND CMD:', cmd, JSON.encode(obj));
+                var prevPath:Array = DisplayManager.getPlayer(GameModel.fight.myId).vo.move.path;
+                if (cmd == CMD_SEND_MOVE_PLAYER) {
+                    Controller.execute(MovePlayerEvent, {
+                        id:GameModel.fight.myId,
+                        startTime:GameModel.fight.serverTime,
+                        endTime:GameModel.fight.serverTime + 1000,
+                        path:[
+                            {x:prevPath[prevPath.length-1].x, y:prevPath[prevPath.length-1].y},
+                            {x:obj.x,y:obj.y}
+                        ]
+                    });
+                }
+            }
+        }
+
+        static private function socketEvent(e:FlashSocketEvent):void
+        {
+            trace('event', e.type);
+        }
+
+
     }
-
-    static private function registerNetReceiveCommand(eventName:String, controller:Class):void
-    {
-        var bridge:NetReceiveCommandBridge = new NetReceiveCommandBridge(eventName, controller);
-        _socket.addEventListener(bridge.eventName, bridge.callBack);
-    }
-
-    static public function send(cmd:String, obj:Object):void {
-        _socket.send(obj, cmd);
-    }
-
-    static private function socketEvent(e:FlashSocketEvent):void {
-        trace('event', e.type);
-    }
-
-
-}
 }

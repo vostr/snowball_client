@@ -15,7 +15,7 @@ public class FightVO extends VO {
     private var _localTimeStamp:Number;
     private var _myId:String;
     private var _field:FieldVO;
-    public var players:Object = {};
+    private var _players:Object = {};
 
     public function FightVO(data:Object):void
     {
@@ -39,7 +39,7 @@ public class FightVO extends VO {
     }
 
     public function addPlayer(playerVO:PlayerVO):void {
-        players[playerVO.id] = playerVO;
+        _players[playerVO.id] = playerVO;
         if (playerVO.id == _myId) {
             DisplayManager.createUserPlayer(playerVO);
         } else {
@@ -47,11 +47,11 @@ public class FightVO extends VO {
         }
     }
 
-    public function deletePlayer(id:Number):void
+    public function deletePlayer(id:String):void
     {
         DisplayManager.deletePlayer(id);
-        (players[id] as PlayerVO).destroy();
-        players[id] = null;
+        (_players[id] as PlayerVO).destroy();
+        _players[id] = null;
     }
 
     public function get serverTime():Number {
