@@ -14,6 +14,7 @@
 package com.hurlant.crypto.symmetric
 {
 	import flash.utils.ByteArray;
+	import com.hurlant.util.Hex;
 	import com.hurlant.util.Memory;
 
 	public class DESKey implements ISymmetricKey

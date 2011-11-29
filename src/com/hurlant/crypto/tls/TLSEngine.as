@@ -10,11 +10,11 @@
  * See LICENSE.txt for full license information.
  */
 package com.hurlant.crypto.tls {
-
 	import com.hurlant.crypto.cert.X509Certificate;
 	import com.hurlant.crypto.cert.X509CertificateCollection;
 	import com.hurlant.crypto.prng.Random;
 	import com.hurlant.util.ArrayUtil;
+	import com.hurlant.util.Hex;
 	
 	import flash.events.Event;
 	import flash.events.EventDispatcher;
@@ -24,6 +24,8 @@ package com.hurlant.crypto.tls {
 	import flash.utils.IDataOutput;
 	import flash.utils.clearTimeout;
 	import flash.utils.setTimeout;
+	import com.hurlant.crypto.prng.ARC4;
+
 
 	[Event(name="close", type="flash.events.Event")]
 	[Event(name="socketData", type="flash.events.ProgressEvent")]
@@ -709,14 +711,14 @@ package com.hurlant.crypto.tls {
 			// This addresses data overflow issues when the packet size hits the max length boundary.
 			if (len == 0) len = data.length;  
 			while (len>16384) {
-				rec.position = rec.length = 0;
+				rec.position = 0;
 				rec.writeBytes(data, offset, 16384);
 				rec.position = 0;
 				sendRecord(PROTOCOL_APPLICATION_DATA, rec);
 				offset += 16384;
 				len -= 16384;
 			}
-			rec.position = rec.length = 0;
+			rec.position = 0;
 			rec.writeBytes(data, offset, len);
 			// trace("Data I'm sending..." + Hex.fromArray( data ));
 			rec.position = 0;

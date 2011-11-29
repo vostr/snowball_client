@@ -9,9 +9,11 @@
  */
 package com.hurlant.util.der
 {
+	import com.hurlant.math.BigInteger;
 	
 	import flash.utils.ByteArray;
 	import com.hurlant.util.der.Sequence;
+	import com.hurlant.util.Hex;
 	
 	// goal 1: to be able to parse an RSA Private Key PEM file.
 	// goal 2: to parse an X509v3 cert. kinda.
@@ -46,7 +48,7 @@ package com.hurlant.util.der
 				}
 			}
 			// data
-			var b:ByteArray;
+			var b:ByteArray
 			switch (type) {
 				case 0x00: // WHAT IS THIS THINGY? (seen as 0xa0)
 					// (note to self: read a spec someday.)
@@ -61,7 +63,7 @@ package com.hurlant.util.der
 						arrayStruct = arrayStruct.concat();
 					}
 					while (der.position < p+len) {
-						var tmpStruct:Object = null;
+						var tmpStruct:Object = null
 						if (arrayStruct!=null) {
 							tmpStruct = arrayStruct.shift();
 						}

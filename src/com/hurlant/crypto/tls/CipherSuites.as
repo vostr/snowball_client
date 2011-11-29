@@ -8,6 +8,8 @@
  * See LICENSE.txt for full license information.
  */
 package com.hurlant.crypto.tls {
+	import com.hurlant.crypto.hash.MD5;
+	import com.hurlant.crypto.hash.SHA1;
 	
 	public class CipherSuites {
 		

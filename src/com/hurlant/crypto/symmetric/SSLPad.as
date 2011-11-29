@@ -7,8 +7,8 @@
  * See LICENSE.txt for full license information.
  */
 package com.hurlant.crypto.symmetric {
-	
 	import flash.utils.ByteArray;
+	import com.hurlant.util.Hex;
 	import com.hurlant.crypto.tls.TLSError;
 	
 	public class SSLPad implements IPad {

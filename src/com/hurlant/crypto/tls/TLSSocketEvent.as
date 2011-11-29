@@ -8,8 +8,8 @@
  * See LICENSE.txt for full license information.
  */
 package com.hurlant.crypto.tls {
-	
 	import flash.events.Event;
+	import flash.utils.ByteArray;
 	import com.hurlant.crypto.cert.X509Certificate;
 	
 	public class TLSSocketEvent extends Event {

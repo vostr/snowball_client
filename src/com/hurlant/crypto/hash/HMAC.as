@@ -10,6 +10,7 @@
 package com.hurlant.crypto.hash
 {
 	import flash.utils.ByteArray;
+	import com.hurlant.util.Hex;
 	
 	public class HMAC implements IHMAC
 	{

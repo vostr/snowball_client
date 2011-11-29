@@ -10,6 +10,7 @@ package com.hurlant.crypto.symmetric
 {
 	import flash.utils.ByteArray;
 	import com.hurlant.util.Memory;
+	import com.hurlant.util.Hex;
 	
 	/**
 	 * ECB mode.

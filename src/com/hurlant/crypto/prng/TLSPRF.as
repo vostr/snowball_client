@@ -14,6 +14,7 @@ package com.hurlant.crypto.prng
 	import com.hurlant.crypto.hash.MD5;
 	import com.hurlant.crypto.hash.SHA1;
 	import com.hurlant.util.Memory;
+	import com.hurlant.util.Hex;
 	import flash.utils.IDataOutput;
 
 	/**

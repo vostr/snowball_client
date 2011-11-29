@@ -12,8 +12,8 @@
  * See LICENSE.txt for full license information.
  */
 package com.hurlant.crypto.tls {
-	
 	import flash.events.Event;
+	import flash.events.EventDispatcher;
 	import flash.events.IOErrorEvent;
 	import flash.events.ProgressEvent;
 	import flash.events.SecurityErrorEvent;
@@ -26,6 +26,7 @@ package com.hurlant.crypto.tls {
 	import flash.utils.clearTimeout;
 	import flash.utils.setTimeout;
 	import com.hurlant.crypto.cert.X509Certificate;
+	
 	
 	[Event(name="close", type="flash.events.Event")]
 	[Event(name="connect", type="flash.events.Event")]
@@ -53,7 +54,7 @@ package com.hurlant.crypto.tls {
 		private var _socket:Socket;
 		private var _config:TLSConfig;
 		private var _engine:TLSEngine;
-		public static const ACCEPT_PEER_CERT_PROMPT:String = "acceptPeerCertificatePrompt";
+		public static const ACCEPT_PEER_CERT_PROMPT:String = "acceptPeerCertificatePrompt"
 		
 		public function TLSSocket(host:String = null, port:int = 0, config:TLSConfig = null) {
 			_config = config;
@@ -240,7 +241,7 @@ package com.hurlant.crypto.tls {
 		}
 		
 		override public function readBytes(bytes:ByteArray, offset:uint = 0, length:uint = 0):void {
-			_iStream.readBytes(bytes, offset, length);
+			return _iStream.readBytes(bytes, offset, length);
 		}
 		
 		override public function readDouble():Number {

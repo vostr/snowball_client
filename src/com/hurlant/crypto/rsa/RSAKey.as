@@ -11,12 +11,20 @@
  */
 package com.hurlant.crypto.rsa
 {
-
 	import com.hurlant.crypto.prng.Random;
 	import com.hurlant.math.BigInteger;
 	import com.hurlant.util.Memory;
 	
 	import flash.utils.ByteArray;
+	import com.hurlant.crypto.hash.IHash;
+	import com.hurlant.util.Hex;
+	import com.hurlant.util.der.DER;
+	import com.hurlant.util.der.OID;
+	import com.hurlant.util.ArrayUtil;
+	import com.hurlant.util.der.Type;
+	import com.hurlant.util.der.Sequence;
+	import com.hurlant.util.der.ObjectIdentifier;
+	import com.hurlant.util.der.ByteString;
 	import com.hurlant.crypto.tls.TLSError;
 	
 	/**
@@ -33,7 +41,7 @@ package com.hurlant.crypto.rsa
 		// extended private key
 		public var p:BigInteger;
 		public var q:BigInteger;
-		public var dmp1:BigInteger;
+		public var dmp1:BigInteger
 		public var dmq1:BigInteger;
 		public var coeff:BigInteger;
 		// flags. flags are cool.
@@ -58,8 +66,10 @@ package com.hurlant.crypto.rsa
 			// adjust a few flags.
 			canEncrypt = (n!=null&&e!=0);
 			canDecrypt = (canEncrypt&&d!=null);
+			
+			
 		}
-
+
 		public static function parsePublicKey(N:String, E:String):RSAKey {
 			return new RSAKey(new BigInteger(N, 16, true), parseInt(E,16));
 		}
@@ -84,21 +94,22 @@ package com.hurlant.crypto.rsa
 			n = null;
 			Memory.gc();
 		}
-
+
 		public function encrypt(src:ByteArray, dst:ByteArray, length:uint, pad:Function=null):void {
 			_encrypt(doPublic, src, dst, length, pad, 0x02);
 		}
 		public function decrypt(src:ByteArray, dst:ByteArray, length:uint, pad:Function=null):void {
 			_decrypt(doPrivate2, src, dst, length, pad, 0x02);
 		}
-
+
 		public function sign(src:ByteArray, dst:ByteArray, length:uint, pad:Function = null):void {
 			_encrypt(doPrivate2, src, dst, length, pad, 0x01);
 		}
 		public function verify(src:ByteArray, dst:ByteArray, length:uint, pad:Function = null):void {
 			_decrypt(doPublic, src, dst, length, pad, 0x01);
 		}
-
+		
+
 		private function _encrypt(op:Function, src:ByteArray, dst:ByteArray, length:uint, pad:Function, padType:int):void {
 			// adjust pad if needed
 			if (pad==null) pad = pkcs1pad;
@@ -111,11 +122,6 @@ package com.hurlant.crypto.rsa
 			while (src.position<end) {
 				var block:BigInteger = new BigInteger(pad(src, end, bl, padType), bl, true);
 				var chunk:BigInteger = op(block);
-				
-				for(var b:uint = bl - Math.ceil(chunk.bitLength() / 8); b > 0; --b) {
-					dst.writeByte(0x00);
-				}
-								
 				chunk.toArray(dst);
 			}
 		}
@@ -182,10 +188,8 @@ package com.hurlant.crypto.rsa
 		 * 
 		 */
 		private function pkcs1unpad(src:BigInteger, n:uint, type:uint = 0x02):ByteArray {
-			var out:ByteArray = new ByteArray();
-			
-			var b:ByteArray = new ByteArray();
-			src.toArray(b);
+			var b:ByteArray = src.toByteArray();
+			var out:ByteArray = new ByteArray;
 			
 			b.position = 0;
 			var i:int = 0;
@@ -283,8 +287,6 @@ package com.hurlant.crypto.rsa
 					break;
 				}
 			}
-			key.canEncrypt = (key.n != null && key.e != 0);
-			key.canDecrypt = (key.canEncrypt && key.d != null);
 			return key;
 		}
 		

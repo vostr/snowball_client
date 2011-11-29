@@ -15,6 +15,9 @@ package com.hurlant.crypto.prng
 	import com.hurlant.util.Memory;
 	import flash.system.System;
 	import flash.system.Capabilities;
+	import flash.accessibility.AccessibilityProperties;
+	import flash.display.SWFVersion;
+	import flash.display.Stage;
 	import flash.utils.getTimer;
 	import flash.text.Font;
 	
