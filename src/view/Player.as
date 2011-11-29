@@ -18,9 +18,11 @@ import model.valueObjects.MoveVO;
 
 import model.valueObjects.PlayerVO;
 
-import view.grid.Field;
+    import net.opengames.client.gui.base.BaseSprite;
 
-public class Player extends Sprite {
+    import view.grid.Field;
+
+public class Player extends BaseSprite {
     private var _vo:PlayerVO;
 //    private var _moveVO:MoveVO;
 
