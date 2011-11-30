@@ -48,8 +48,6 @@ package net {
                 registerNetReceiveCommand('deletePlayer', DeletePlayerEvent);
             } else {
 
-                //TODO: сделать чтобы VO умел конвертироваться в обычный Object для типизированных тестов
-
                 Controller.execute(InitEvent, {
                     timestamp:1000,
                     field:{

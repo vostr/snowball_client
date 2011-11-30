@@ -46,16 +46,6 @@ package model.valueObjects {
 
         }
 
-        //TODO: конвертация в Object
-//        public function toObject():Object
-//        {
-//            var o:Object = {};
-//            for (var prop in this) {
-//                trace("myObject." + prop + " = " + this[prop]);
-//            }
-//            return o;
-//        }
-
         protected function validateValues(a:Array):void
         {
             if (!GameModel.debug)

@@ -80,7 +80,6 @@ package view.grid {
         {
 //      Main.getNet().sendRequest(index.toString());
             trace('click');
-            //TODO:типизировать исходящие события
             Controller.execute(MovePlayerCommand, {x:_x, y:_y});
             Controller.execute(ShotPlayerCommand, {x:_x, y:_y});
         }
