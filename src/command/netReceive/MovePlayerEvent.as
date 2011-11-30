@@ -18,7 +18,6 @@ public class MovePlayerEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        //TODO: при получении хода игроком нужно хранить ход в игроке, чтобы присылать его каждый раз вновь зашедшим игрокам
         DisplayManager.movePlayer(new MoveVO(_data));
     }
 }

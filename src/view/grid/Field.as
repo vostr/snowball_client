@@ -35,11 +35,6 @@ package view.grid {
             }
         }
 
-        public function setStartCooToPlayer(player:Player):void
-        {
-            player.coo = convertPosToCoo(player.vo.pos);
-        }
-
         static public function setPosToPlayer(player:Player, pos:Point):void
         {
             player.coo = convertPosToCoo(pos);

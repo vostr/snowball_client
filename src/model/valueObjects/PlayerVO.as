@@ -12,8 +12,6 @@ import flash.geom.Point;
 
 public class PlayerVO extends VO {
     public var id:String;
-//    public var x:Number;
-//    public var y:Number;
     public var name:String;
     public var move:MoveVO;
 
@@ -25,14 +23,12 @@ public class PlayerVO extends VO {
         if (data.move) {
             move = new MoveVO(data.move);
         } else {
-            trace('HUI PIZDA пустой ход!');
+            trace('пустой ход');
         }
     }
 
-    public function get pos():Point
+    public function get lastPathPos():Point
     {
-        //TODO: исходя из таймингов
-//        return new Point(x, y);
         var p:Object = move.path[move.path.length - 1];
         return new Point(p.x, p.y);
     }

@@ -10,11 +10,8 @@ import flash.geom.Point;
 
 import model.GameModel;
 
-public class MoveVO extends VO {
-    public var id:String;
+public class MoveVO extends ActionVO {
     public var path:Array;
-    public var startTime:Number;
-    public var endTime:Number;
 
     public function MoveVO(data:Object) {
         super('MoveVO', data);

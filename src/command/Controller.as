@@ -10,7 +10,7 @@ import command.base.BaseCommand;
 
 public class Controller {
 
-    static public function execute(command:Class, data:Object) {
+    static public function execute(command:Class, data:Object):void {
         var cmd:BaseCommand = new command(data);
         cmd.execute();
     }

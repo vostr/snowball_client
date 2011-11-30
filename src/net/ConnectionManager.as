@@ -26,6 +26,7 @@ package net {
         static private var _host:String;
 
         static public const CMD_SEND_MOVE_PLAYER:String = 'movePlayer';
+        static public const CMD_SEND_SHOT_PLAYER:String = 'shotPlayer';
 
         static public function init(host:String = ''):void
         {
@@ -46,6 +47,9 @@ package net {
                 registerNetReceiveCommand('addPlayer', AddPlayerEvent);
                 registerNetReceiveCommand('deletePlayer', DeletePlayerEvent);
             } else {
+
+                //TODO: сделать чтобы VO умел конвертироваться в обычный Object для типизированных тестов
+
                 Controller.execute(InitEvent, {
                     timestamp:1000,
                     field:{

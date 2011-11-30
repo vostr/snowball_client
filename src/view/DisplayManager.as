@@ -11,6 +11,7 @@ package view {
     import flash.events.Event;
 
     import model.valueObjects.MoveVO;
+    import model.valueObjects.ShotVO;
 
     import view.grid.Field;
 
@@ -49,7 +50,6 @@ package view {
             var player:UserPlayer = new UserPlayer(vo);
             _players[vo.id] = player;
             _root.addChild(player);
-            _field.setStartCooToPlayer(player);
         }
 
         static public function createPlayer(vo:PlayerVO):void
@@ -57,16 +57,7 @@ package view {
             var player:Player = new Player(vo);
             _players[vo.id] = player;
             _root.addChild(player);
-            _field.setStartCooToPlayer(player);
         }
-
-//    static private function createPlayerByClass(vo:PlayerVO, playerClass:Class):void
-//    {
-//        var player:Player = new playerClass(vo);
-//        _players[vo.id] = player;
-//        _root.addChild(player);
-//        _field.setStartCooToPlayer(player);
-//    }
 
         static public function deletePlayer(id:String):void
         {
@@ -87,6 +78,11 @@ package view {
         static public function getPlayer(id:String):Player
         {
             return _players[id] as Player;
+        }
+
+        static public function shotPlayer(shotVO:ShotVO):void
+        {
+
         }
     }
 }
