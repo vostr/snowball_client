@@ -23,8 +23,8 @@ public class Snowball_client extends Sprite {
         stage.align = StageAlign.TOP_LEFT;
         stage.scaleMode = StageScaleMode.NO_SCALE;
         DisplayManager.init(this);
-//        ConnectionManager.init();
-        ConnectionManager.init('192.168.1.45:1234');
+        ConnectionManager.init();
+//        ConnectionManager.init('192.168.1.45:1234');
 //        ConnectionManager.init('localhost:1234');
     }
 

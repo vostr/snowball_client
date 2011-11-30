@@ -6,15 +6,17 @@
  * To change this template use File | Settings | File Templates.
  */
 package model.valueObjects {
-public class FieldVO extends VO {
-    public var width:Number;
-    public var height:Number;
-    public var cells:Array;
+    public class FieldVO extends VO {
+        public var width:Number;
+        public var height:Number;
+        public var cells:Array;
 
-    public function FieldVO(data:Object)
-    {
-        super('FieldVO', data);
+        public function FieldVO(data:Object)
+        {
+            validateValues(['width', 'height', 'cells']);
+
+            super('FieldVO', data);
+        }
+
     }
-
-}
 }

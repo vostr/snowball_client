@@ -6,12 +6,13 @@
  * To change this template use File | Settings | File Templates.
  */
 package model {
-import model.valueObjects.FightVO;
+    import model.valueObjects.FightVO;
 
-public class GameModel {
+    public class GameModel {
 //    static private var _instance:GameModel;
 
-    static public var fight:FightVO;
+        static public var fight:FightVO;
+        static public var debug:Boolean = true;
 
 //    static public function init():GameModel {
 //        if (!_instance) {
@@ -26,5 +27,5 @@ public class GameModel {
 //    }
 
 
-}
+    }
 }

@@ -6,32 +6,32 @@
  * To change this template use File | Settings | File Templates.
  */
 package model.valueObjects {
-import avmplus.parameterXml;
+    import flash.geom.Point;
 
-import flash.geom.Point;
+    public class PlayerVO extends VO {
+        public var id:String;
+        public var name:String;
+        public var move:MoveVO;
 
-public class PlayerVO extends VO {
-    public var id:String;
-    public var name:String;
-    public var move:MoveVO;
+        public function PlayerVO(data:Object)
+        {
+            validateValues(['id', 'name', 'move']);
 
-    public function PlayerVO(data:Object)
-    {
-        super('PlayerVO', null);
-        id = data.id;
-        name = data.name;
-        if (data.move) {
-            move = new MoveVO(data.move);
-        } else {
-            trace('пустой ход');
+            super('PlayerVO', null);
+            id = data.id;
+            name = data.name;
+            if (data.move) {
+                move = new MoveVO(data.move);
+            } else {
+                trace('пустой ход');
+            }
         }
-    }
 
-    public function get lastPathPos():Point
-    {
-        var p:Object = move.path[move.path.length - 1];
-        return new Point(p.x, p.y);
-    }
+        public function get lastPathPos():Point
+        {
+            var p:Object = move.path[move.path.length - 1];
+            return new Point(p.x, p.y);
+        }
 
 //    public function set pos(p:Point):void
 //    {
@@ -39,5 +39,5 @@ public class PlayerVO extends VO {
 //        y = p.y;
 //    }
 
-}
+    }
 }

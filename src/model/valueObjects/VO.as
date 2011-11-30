@@ -8,6 +8,8 @@
 package model.valueObjects {
     import com.adobe.serialization.json.JSON;
 
+    import model.GameModel;
+
     public class VO {
         private var _voClassName:String;
         private var _data:Object;
@@ -45,15 +47,26 @@ package model.valueObjects {
         }
 
         //TODO: конвертация в Object
-        //TODO: валидация. выводить ошибку если данные не все заполнены!
-        public function toObject():Object
-        {
-            var o:Object = {};
-            for (var s:String in this) {
-                trace('!!!- '+s);
-            }
+//        public function toObject():Object
+//        {
+//            var o:Object = {};
+//            for (var prop in this) {
+//                trace("myObject." + prop + " = " + this[prop]);
+//            }
+//            return o;
+//        }
 
-            return o;
+        protected function validateValues(a:Array):void
+        {
+            if (!GameModel.debug)
+            {
+                return;
+            }
+            for (var i:Number = 0; i < a.length; i++){
+                if (a[i] == null) {
+                    trace(_voClassName, ':', a[i], 'is null');
+                }
+            }
         }
     }
 }

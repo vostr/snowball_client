@@ -19,6 +19,8 @@ public class FightVO extends VO {
 
     public function FightVO(data:Object):void
     {
+        validateValues(['serverTimeStamp', 'localTimeStamp', 'myId', 'field', 'players']);
+
         super('FightVO', null);
 
 //        trace(data['timestamp']);
@@ -36,6 +38,7 @@ public class FightVO extends VO {
 //            Controller.execute(AddPlayerEvent, s);
             addPlayer(new PlayerVO(s));
         }
+
     }
 
     public function addPlayer(playerVO:PlayerVO):void {

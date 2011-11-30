@@ -15,5 +15,13 @@ package model.valueObjects {
         {
             super(voClassName, data);
         }
+
+        override protected function validateValues(a:Array):void
+        {
+            a.push('id');
+            a.push('startTime');
+            a.push('endTime');
+            super.validateValues(a);
+        }
     }
 }
