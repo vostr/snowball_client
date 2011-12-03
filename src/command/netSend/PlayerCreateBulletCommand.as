@@ -10,10 +10,10 @@ import command.base.NetSendCommand;
 
     import net.ConnectionManager;
 
-    public class MovePlayerCommand extends NetSendCommand {
+    public class PlayerCreateBulletCommand extends NetSendCommand {
 
-    public function MovePlayerCommand(data:Object) {
-        super(ConnectionManager.CMD_SEND_MOVE_PLAYER, data);
+    public function PlayerCreateBulletCommand(data:Object) {
+        super(ConnectionManager.CMD_SEND_PLAYER_CREATE_BULLET, {});
     }
 
 }

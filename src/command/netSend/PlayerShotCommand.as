@@ -10,10 +10,10 @@ import command.base.NetSendCommand;
 
     import net.ConnectionManager;
 
-    public class ShotPlayerCommand extends NetSendCommand {
+    public class PlayerShotCommand extends NetSendCommand {
 
-    public function ShotPlayerCommand(data:Object) {
-        super(ConnectionManager.CMD_SEND_SHOT_PLAYER, data);
+    public function PlayerShotCommand(data:Object) {
+        super(ConnectionManager.CMD_SEND_PLAYER_SHOT, data);
     }
 
 }

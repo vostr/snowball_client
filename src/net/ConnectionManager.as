@@ -11,13 +11,18 @@ package net {
     import com.pnwrain.flashsocket.events.FlashSocketEvent;
 
     import command.Controller;
-
-    import command.netReceive.DeletePlayerEvent;
-    import command.netReceive.InitEvent;
-    import command.netReceive.MovePlayerEvent;
-    import command.netReceive.AddPlayerEvent;
+    import command.netReceive.FightShotEvent;
+    import command.netReceive.PlayerBulletCreateEvent;
+    import command.netReceive.PlayerBulletReadyEvent;
+    import command.netReceive.PlayerDeleteEvent;
+    import command.netReceive.FightStartEvent;
+    import command.netReceive.PlayerMoveEvent;
+    import command.netReceive.PlayerAddEvent;
+    import command.netReceive.PlayerShotEvent;
 
     import model.GameModel;
+
+    import net.opengames.client.gui.factory.GUIFactory;
 
     import view.DisplayManager;
 
@@ -25,8 +30,9 @@ package net {
         static private var _socket:FlashSocket;
         static private var _host:String;
 
-        static public const CMD_SEND_MOVE_PLAYER:String = 'movePlayer';
-        static public const CMD_SEND_SHOT_PLAYER:String = 'shotPlayer';
+        static public const CMD_SEND_PLAYER_MOVE:String = 'playerMove';
+        static public const CMD_SEND_PLAYER_SHOT:String = 'playerShot';
+        static public const CMD_SEND_PLAYER_CREATE_BULLET:String = 'playerCreateBullet';
 
         static public function init(host:String = ''):void
         {
@@ -42,13 +48,19 @@ package net {
                 _socket.addEventListener(FlashSocketEvent.SECURITY_ERROR, socketEvent);
                 _socket.addEventListener(FlashSocketEvent.MESSAGE, socketEvent);
 
-                registerNetReceiveCommand('init', InitEvent);
-                registerNetReceiveCommand('movePlayer', MovePlayerEvent);
-                registerNetReceiveCommand('addPlayer', AddPlayerEvent);
-                registerNetReceiveCommand('deletePlayer', DeletePlayerEvent);
+                registerNetReceiveCommand('fightStart', FightStartEvent);
+                registerNetReceiveCommand('playerMove', PlayerMoveEvent);
+                registerNetReceiveCommand('playerAdd', PlayerAddEvent);
+                registerNetReceiveCommand('playerDelete', PlayerDeleteEvent);
+                registerNetReceiveCommand('playerShot', PlayerShotEvent);
+                registerNetReceiveCommand('fightShot', FightShotEvent);
+                registerNetReceiveCommand('playerCreateBullet', PlayerBulletCreateEvent);
+                registerNetReceiveCommand('playerBulletReady', PlayerBulletReadyEvent);
             } else {
 
-                Controller.execute(InitEvent, {
+                //TODO: сделать чтобы VO умел конвертироваться в обычный Object для типизированных тестов
+
+                Controller.execute(FightStartEvent, {
                     timestamp:1000,
                     field:{
                         width:7,
@@ -93,14 +105,14 @@ package net {
                 _socket.send(obj, cmd);
             } else {
                 trace('SEND CMD:', cmd, JSON.encode(obj));
-                var prevPath:Array = DisplayManager.getPlayer(GameModel.fight.myId).vo.move.path;
-                if (cmd == CMD_SEND_MOVE_PLAYER) {
-                    Controller.execute(MovePlayerEvent, {
+                var prevPath:Array = DisplayManager.playerGet(GameModel.fight.myId).vo.move.path;
+                if (cmd == CMD_SEND_PLAYER_MOVE) {
+                    Controller.execute(PlayerMoveEvent, {
                         id:GameModel.fight.myId,
                         startTime:GameModel.fight.serverTime,
                         endTime:GameModel.fight.serverTime + 1000,
                         path:[
-                            {x:prevPath[prevPath.length-1].x, y:prevPath[prevPath.length-1].y},
+                            {x:prevPath[prevPath.length - 1].x, y:prevPath[prevPath.length - 1].y},
                             {x:obj.x,y:obj.y}
                         ]
                     });
@@ -111,6 +123,12 @@ package net {
         static private function socketEvent(e:FlashSocketEvent):void
         {
             trace('event', e.type);
+            if (e.type == 'connectError') {
+                GUIFactory.alert('connect error');
+            }
+            if (e.type == 'close') {
+                GUIFactory.alert('server close');
+            }
         }
 
 

@@ -8,15 +8,17 @@
 package command.netReceive {
 import command.base.NetReceiveCommand;
 
-import model.GameModel;
+import model.valueObjects.MoveVO;
 
-public class DeletePlayerEvent extends NetReceiveCommand{
-    public function DeletePlayerEvent(data:Object) {
+import view.DisplayManager;
+
+public class PlayerMoveEvent extends NetReceiveCommand{
+    public function PlayerMoveEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
-        GameModel.fight.deletePlayer(_data.id);
+        DisplayManager.playerMove(new MoveVO(_data));
     }
 }
 }

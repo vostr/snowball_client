@@ -1,9 +1,10 @@
 package {
 
-import flash.display.Sprite;
-import flash.display.StageAlign;
-import flash.display.StageScaleMode;
-import flash.events.Event;
+    import flash.display.Sprite;
+    import flash.display.StageAlign;
+    import flash.display.StageScaleMode;
+    import flash.events.Event;
+    import flash.system.System;
 
     import net.opengames.client.gui.factory.GUIFactory;
 
@@ -11,37 +12,53 @@ import flash.events.Event;
 
     import view.DisplayManager;
 
-import net.ConnectionManager;
+    import net.ConnectionManager;
 
-public class Snowball_client extends Sprite {
+    public class Snowball_client extends Sprite {
 
-    public function Snowball_client() {
-        if (stage) {
-            addedToStage(null);
-        } else {
-            addEventListener(Event.ADDED_TO_STAGE, addedToStage);
+        public function Snowball_client()
+        {
+            if (stage) {
+                addedToStage(null);
+            } else {
+                addEventListener(Event.ADDED_TO_STAGE, addedToStage);
+            }
         }
-    }
 
-    public function addedToStage(e:Event):void {
-        stage.align = StageAlign.TOP_LEFT;
-        stage.scaleMode = StageScaleMode.NO_SCALE;
-        DisplayManager.init(this);
-        ConnectionManager.init();
-//        ConnectionManager.init('192.168.1.45:1234');
+        public function addedToStage(e:Event):void
+        {
+            stage.align = StageAlign.TOP_LEFT;
+            stage.scaleMode = StageScaleMode.NO_SCALE;
+            stage.frameRate = 60;
+
+            //TODO: выводить всю инфу о памяти, о фпс, график
+//        System.freeMemory
+//        System.totalMemory
+//        System.totalMemoryNumber
+            //TODO: сделать чтобы можно было тайминги выводить в дебуг для оптимизации
+
+            //TODO: сделать обвязку, в которой коннект и создаётся игра, если сервер отлетает или юзер дохнет - выкидываем в этот скрин
+            //потом тут будет игра не боевого режима
+
+            //TODO: показывать лаги сети, сделать пинги
+
+            var fightContainer:Sprite = new Sprite();
+            addChild(fightContainer);
+
+            var layerManagerContainer:Sprite = new Sprite();
+            layerManagerContainer.mouseEnabled = false;
+            layerManagerContainer.tabEnabled = false;
+            layerManagerContainer.name = "objectContainer";
+            addChild(layerManagerContainer);
+            LayerManager.init(layerManagerContainer, stage);
+
+            DisplayManager.init(fightContainer);
+
+//        ConnectionManager.init();
+            ConnectionManager.init('192.168.1.45:1234');
 //        ConnectionManager.init('localhost:1234');
+        }
 
-        var layerManagerContainer:Sprite = new Sprite();
-        layerManagerContainer.mouseEnabled = false;
-        layerManagerContainer.tabEnabled = false;
-        layerManagerContainer.name = "objectContainer";
-        addChild(layerManagerContainer);
-        LayerManager.init(layerManagerContainer, stage);
 
-        GUIFactory.alert('Hui Pizda !!!');
     }
-
-
-
-}
 }

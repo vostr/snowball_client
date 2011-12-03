@@ -6,14 +6,30 @@
  * To change this template use File | Settings | File Templates.
  */
 package model.valueObjects {
+    import model.GameModel;
+
     public class ActionVO extends VO {
         public var id:String;
         public var startTime:Number;
         public var endTime:Number;
 
+        private var _lengthTime:Number;
+
         public function ActionVO(voClassName:String, data:Object)
         {
             super(voClassName, data);
+
+            _lengthTime = endTime - startTime;
+        }
+
+        public function get timePastFromStart():Number
+        {
+            return GameModel.fight.serverTime - startTime;
+        }
+
+        public function get lengthTime():Number
+        {
+            return _lengthTime;
         }
 
         override protected function validateValues(a:Array):void

@@ -16,6 +16,7 @@ public class FightVO extends VO {
     private var _myId:String;
     private var _field:FieldVO;
     private var _players:Object = {};
+//    private var _shots:Array = [];
 
     public function FightVO(data:Object):void
     {
@@ -31,30 +32,40 @@ public class FightVO extends VO {
 
 //        trace(JSON.encode(_data['field']));
         _field = new FieldVO(data['field']);
-        DisplayManager.buildField(_field);
+        DisplayManager.fieldBuild(_field);
 
         for each(var s:Object in data['players']) {
 //            trace(JSON.encode(s));
 //            Controller.execute(AddPlayerEvent, s);
-            addPlayer(new PlayerVO(s));
+            playerAdd(new PlayerVO(s));
+        }
+
+        for each(var s2:Object in data['shots']) {
+            fightShot(new FightShotVO(s2));
         }
 
     }
 
-    public function addPlayer(playerVO:PlayerVO):void {
+    public function playerAdd(playerVO:PlayerVO):void {
         _players[playerVO.id] = playerVO;
         if (playerVO.id == _myId) {
-            DisplayManager.createUserPlayer(playerVO);
+            DisplayManager.playerMeCreate(playerVO);
         } else {
-            DisplayManager.createPlayer(playerVO);
+            DisplayManager.playerCreate(playerVO);
         }
     }
 
-    public function deletePlayer(id:String):void
+    public function fightShot(shotVO:FightShotVO):void
     {
-        DisplayManager.deletePlayer(id);
+        DisplayManager.fightShot(shotVO);
+    }
+
+    public function playerDelete(id:String):void
+    {
+        DisplayManager.playerDelete(id);
         (_players[id] as PlayerVO).destroy();
         _players[id] = null;
+        delete _players[id];
     }
 
     public function get serverTime():Number {
@@ -66,6 +77,9 @@ public class FightVO extends VO {
     {
         return _myId;
     }
+
+    //TODO:
+    //playerGet(id:String)
 
 }
 }

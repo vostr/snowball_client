@@ -7,20 +7,23 @@
  */
 package view {
 
-import model.valueObjects.MoveVO;
+    import flash.geom.Point;
+
+    import model.valueObjects.MoveVO;
 
 import model.valueObjects.PlayerVO;
 
-public class UserPlayer extends Player {
+public class PlayerMe extends Player {
     private var _vo:PlayerVO;
     private var _moveVO:MoveVO;
 
-    public function UserPlayer(vo:PlayerVO) {
+    public function PlayerMe(vo:PlayerVO) {
         super(vo);
     }
 
     override public function drawColor():void
     {
+        graphics.clear();
         graphics.lineStyle(1, 0xFF0000);
         graphics.beginFill(0x00FF00, 0.5);
         graphics.drawCircle(0, 0, 30);

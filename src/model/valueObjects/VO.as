@@ -8,6 +8,8 @@
 package model.valueObjects {
     import com.adobe.serialization.json.JSON;
 
+    import flash.geom.Point;
+
     import model.GameModel;
 
     public class VO {
@@ -18,7 +20,7 @@ package model.valueObjects {
         {
             _voClassName = voClassName;
             _data = data;
-            trace(voClassName);
+//            trace(voClassName);
             if (data) {
                 deserialize(data);
             }
@@ -28,8 +30,16 @@ package model.valueObjects {
         {
             for (var s:String in data) {
                 if (this.hasOwnProperty(s)) {
-                    trace('   ', s, '=', JSON.encode(data[s]));
-                    this[s] = data[s];
+//                    trace('   ', s, '=', JSON.encode(data[s]));
+//                    TODO: пройтись по VO-шкам и улучшить сериализацию всех объектов
+//                    TODO: сделать автоматическую тлт тут всё прописывать?
+//                    trace(this[s]);
+//                    trace(this[s] is Point);
+                    if (s == 'startPoint' || s == 'endPoint') {
+                        this[s] = new Point(data[s].x, data[s].y);
+                    } else {
+                        this[s] = data[s];
+                    }
                 } else {
                     trace(_voClassName + ': unknown value', s, ' = ', JSON.encode(data[s]));
                 }
@@ -48,11 +58,10 @@ package model.valueObjects {
 
         protected function validateValues(a:Array):void
         {
-            if (!GameModel.debug)
-            {
+            if (!GameModel.debug) {
                 return;
             }
-            for (var i:Number = 0; i < a.length; i++){
+            for (var i:Number = 0; i < a.length; i++) {
                 if (a[i] == null) {
                     trace(_voClassName, ':', a[i], 'is null');
                 }

@@ -8,17 +8,18 @@
 package command.netReceive {
 import command.base.NetReceiveCommand;
 
-import model.valueObjects.MoveVO;
+import model.GameModel;
 
-import view.DisplayManager;
+import model.valueObjects.PlayerVO;
 
-public class MovePlayerEvent extends NetReceiveCommand{
-    public function MovePlayerEvent(data:Object) {
+public class PlayerAddEvent extends NetReceiveCommand{
+    public function PlayerAddEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
-        DisplayManager.movePlayer(new MoveVO(_data));
+        var vo:PlayerVO = new PlayerVO(_data);
+        GameModel.fight.playerAdd(vo);
     }
 }
 }

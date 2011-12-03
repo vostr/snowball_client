@@ -35,10 +35,12 @@ package view.grid {
             }
         }
 
+        /*
         static public function setPosToPlayer(player:Player, pos:Point):void
         {
             player.coo = convertPosToCoo(pos);
         }
+        */
 
         static public function convertPosToCoo(p:Point):Point
         {

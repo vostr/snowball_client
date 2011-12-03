@@ -9,17 +9,19 @@ package command.netReceive {
 import command.base.NetReceiveCommand;
 
 import model.GameModel;
+    import model.valueObjects.ActionBulletCreateVO;
 
-import model.valueObjects.PlayerVO;
+    import model.valueObjects.PlayerVO;
 
-public class AddPlayerEvent extends NetReceiveCommand{
-    public function AddPlayerEvent(data:Object) {
+    import view.DisplayManager;
+
+    public class PlayerBulletCreateEvent extends NetReceiveCommand{
+    public function PlayerBulletCreateEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
-        var vo:PlayerVO = new PlayerVO(_data);
-        GameModel.fight.addPlayer(vo);
+        DisplayManager.playerBulletCreate(new ActionBulletCreateVO(_data));
     }
 }
 }

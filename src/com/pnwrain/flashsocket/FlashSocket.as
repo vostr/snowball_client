@@ -56,7 +56,8 @@ package com.pnwrain.flashsocket
 			var ul:URLLoader = new URLLoader(r);
 			ul.addEventListener(Event.COMPLETE, onDiscover);
 			ul.addEventListener(HTTPStatusEvent.HTTP_STATUS, onDiscoverError);
-			ul.addEventListener(IOErrorEvent.IO_ERROR , onDiscoverError);
+            ul.addEventListener(IOErrorEvent.IO_ERROR , onDiscoverError);
+            ul.addEventListener(SecurityErrorEvent.SECURITY_ERROR , onDiscoverError);
 		}
 		
 		protected function onDiscover(event:Event):void{

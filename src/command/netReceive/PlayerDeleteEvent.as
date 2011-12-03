@@ -10,15 +10,13 @@ import command.base.NetReceiveCommand;
 
 import model.GameModel;
 
-import model.valueObjects.FightVO;
-
-public class InitEvent extends NetReceiveCommand{
-    public function InitEvent(data:Object) {
+public class PlayerDeleteEvent extends NetReceiveCommand{
+    public function PlayerDeleteEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
-        GameModel.fight = new FightVO(_data);
+        GameModel.fight.playerDelete(_data.id);
     }
 }
 }

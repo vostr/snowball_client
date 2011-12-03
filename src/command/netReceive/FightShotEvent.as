@@ -8,18 +8,17 @@
 package command.netReceive {
 import command.base.NetReceiveCommand;
 
-import model.valueObjects.MoveVO;
-    import model.valueObjects.ShotVO;
+    import model.valueObjects.FightShotVO;
 
     import view.DisplayManager;
 
-public class ShotPlayerEvent extends NetReceiveCommand{
-    public function ShotPlayerEvent(data:Object) {
+public class FightShotEvent extends NetReceiveCommand{
+    public function FightShotEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
-        DisplayManager.shotPlayer(new ShotVO(_data));
+        DisplayManager.fightShot(new FightShotVO(_data));
     }
 }
 }

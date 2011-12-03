@@ -1,8 +1,9 @@
 package view.grid {
 
     import command.Controller;
-    import command.netSend.MovePlayerCommand;
-    import command.netSend.ShotPlayerCommand;
+    import command.netSend.PlayerCreateBulletCommand;
+    import command.netSend.PlayerMoveCommand;
+    import command.netSend.PlayerShotCommand;
 
     import flash.events.*;
     import flash.geom.Point;
@@ -79,9 +80,14 @@ package view.grid {
         public function mouseClick(e:MouseEvent):void
         {
 //      Main.getNet().sendRequest(index.toString());
-            trace('click');
-            Controller.execute(MovePlayerCommand, {x:_x, y:_y});
-            Controller.execute(ShotPlayerCommand, {x:_x, y:_y});
+            //TODO:типизировать исходящие события
+            if (e.shiftKey) {
+                Controller.execute(PlayerCreateBulletCommand, {});
+            } else if (e.ctrlKey) {
+                Controller.execute(PlayerShotCommand, {x:_x, y:_y});
+            } else {
+                Controller.execute(PlayerMoveCommand, {x:_x, y:_y});
+            }
         }
 
         public function mouseOver(e:MouseEvent):void

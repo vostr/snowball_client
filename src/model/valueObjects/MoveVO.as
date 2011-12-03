@@ -13,6 +13,8 @@ package model.valueObjects {
     public class MoveVO extends ActionVO {
         public var path:Array;
 
+        private var _transitionLengthTime:Number;
+
         public function MoveVO(data:Object)
         {
             validateValues(['path']);
@@ -22,8 +24,24 @@ package model.valueObjects {
             for (var i:Number = 0; i < path.length; i++) {
                 path[i] = new Point(path[i].x, path[i].y);
             }
+
+            _transitionLengthTime = lengthTime / (path.length - 1);
         }
 
+        public function get transitionLengthTime():Number
+        {
+            return _transitionLengthTime;
+        }
+
+        public function getPointByIndex(index:Number):Point
+        {
+            if (index == -1) {
+                return path[path.length - 1];
+            }
+            return path[index];
+        }
+
+/*
         public function getCurrentPos():Point
         {
             var res:Point;
@@ -52,6 +70,7 @@ package model.valueObjects {
 
             return res;
         }
+*/
 
     }
 }

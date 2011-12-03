@@ -6,10 +6,16 @@
  * To change this template use File | Settings | File Templates.
  */
 package view {
+    import command.Controller;
+    import command.netSend.PlayerShotCommand;
+
+    import flash.events.MouseEvent;
     import flash.geom.Point;
     import flash.text.TextField;
 
     import model.GameModel;
+    import model.valueObjects.ActionBulletCreateVO;
+    import model.valueObjects.ActionShotVO;
 
     import model.valueObjects.MoveVO;
 
@@ -22,45 +28,71 @@ package view {
     public class Player extends BaseSprite {
         private var _vo:PlayerVO;
 //    private var _moveVO:MoveVO;
+        private var _tf:TextField;
 
         public function Player(vo:PlayerVO)
         {
             _vo = vo;
-            var tf:TextField = new TextField();
-            tf.width = 30;
-            tf.height = 20;
-            tf.text = vo.lastPathPos.x + ', ' + vo.lastPathPos.y;
-            addChild(tf);
+            _tf = new TextField();
+            _tf.width = 30;
+            _tf.height = 20;
+            bulletQuantity = _vo.bulletQuantity;
+            addChild(_tf);
             drawColor();
-            coo = Field.convertPosToCoo(vo.lastPathPos);
+            pos = vo.lastPathPos;
+
+            addEventListener(MouseEvent.CLICK, clickEventHandler);
+        }
+
+        public function clickEventHandler(e:MouseEvent):void
+        {
+//            Controller.execute(PlayerShotCommand, {x:_x, y:_y});
         }
 
         public function drawColor():void
         {
+            graphics.clear();
             graphics.lineStyle(1, 0x00FF00);
             graphics.beginFill(0xFF0000, 0.5);
             graphics.drawCircle(0, 0, 30);
             graphics.endFill();
         }
 
-        public function drawPosition():void
+        public function drawColorShoting():void
+        {
+            graphics.clear();
+            graphics.lineStyle(1, 0x0);
+            graphics.beginFill(0xFFFFFF, 0.5);
+            graphics.drawCircle(0, 0, 30);
+            graphics.endFill();
+        }
+
+        public function drawBulletCreating():void
+        {
+            graphics.clear();
+            graphics.lineStyle(1, 0x0);
+            graphics.beginFill(0xFFFF00, 0.5);
+            graphics.drawCircle(0, 0, 30);
+            graphics.endFill();
+        }
+
+        override public function draw():void
         {
             if (vo.move.path.length == 1) {
-                Field.setPosToPlayer(this, vo.move.path[vo.move.path.length - 1] as Point);
+                pos = vo.move.getPointByIndex(-1);
             } else if (vo.move.path.length > 1) {
                 if (GameModel.fight.serverTime > vo.move.endTime) {
-                    Field.setPosToPlayer(this, vo.move.path[vo.move.path.length - 1] as Point);
+                    pos = vo.move.getPointByIndex(-1);
                 } else if (GameModel.fight.serverTime < vo.move.startTime) {
+                    //TODO: ещё не начали движение - переделать на события
                 } else {
-                    var movesFullTime:Number = vo.move.endTime - vo.move.startTime;
-                    var movesCurrentTime:Number = GameModel.fight.serverTime - vo.move.startTime;
-                    var movesLength:Number = vo.move.path.length - 1;
-                    var oneMoveFullTime:Number = movesFullTime / movesLength;
+                    //TODO: оптимизировать чтобы каждый раз не считалось
+                    var timePastFromStart:Number = vo.move.timePastFromStart;
 
-                    var pointFrom:Point = vo.move.path[Math.floor(movesCurrentTime / oneMoveFullTime)] as Point;
-                    var pointToIndex:Number = Math.min(Math.floor(movesCurrentTime / oneMoveFullTime) + 1, vo.move.path.length - 1);
-                    var pointTo:Point = vo.move.path[pointToIndex] as Point;
-                    var curTimePosPerc:Number = (movesCurrentTime % oneMoveFullTime) / oneMoveFullTime;
+                    var pointFrom:Point = vo.move.getPointByIndex(Math.floor(timePastFromStart / vo.move.transitionLengthTime));
+                    var pointToIndex:Number = Math.min(Math.floor(timePastFromStart / vo.move.transitionLengthTime) + 1, vo.move.path.length - 1);
+                    var pointTo:Point = vo.move.getPointByIndex(pointToIndex);
+                    var curTimePosPerc:Number = (timePastFromStart % vo.move.transitionLengthTime) / vo.move.transitionLengthTime;
 
                     pointFrom = Field.convertPosToCoo(pointFrom);
                     pointTo = Field.convertPosToCoo(pointTo);
@@ -72,11 +104,45 @@ package view {
                 }
             }
 
+            if (vo.shot) {
+                if (vo.shot.startTime < GameModel.fight.serverTime &&
+                        GameModel.fight.serverTime < vo.shot.endTime)
+                {
+                    drawColorShoting();
+                } else {
+                    drawColor();
+                }
+            }
+
+            if (vo.bulletCreate) {
+                if (vo.bulletCreate.startTime < GameModel.fight.serverTime &&
+                        GameModel.fight.serverTime < vo.bulletCreate.endTime)
+                {
+                    drawBulletCreating();
+                } else {
+                    drawColor();
+                }
+            }
         }
 
         public function set move(moveVO:MoveVO):void
         {
             _vo.move = moveVO;
+        }
+
+        public function set shot(shotVO:ActionShotVO):void
+        {
+            _vo.shot = shotVO;
+        }
+
+        public function set bulletCreate(bulletCreateVO:ActionBulletCreateVO):void
+        {
+            _vo.bulletCreate = bulletCreateVO;
+        }
+
+        public function set bulletQuantity(q:Number):void
+        {
+            _tf.text = q.toString()
         }
 
         public function get vo():PlayerVO
@@ -93,6 +159,11 @@ package view {
         public function get coo():Point
         {
             return new Point(x, y);
+        }
+
+        public function set pos(p:Point):void
+        {
+            coo = Field.convertPosToCoo(p);
         }
 
         public function destroy():void
