@@ -14,6 +14,8 @@ package net {
     import command.netReceive.FightShotEvent;
     import command.netReceive.PlayerBulletCreateEvent;
     import command.netReceive.PlayerBulletReadyEvent;
+    import command.netReceive.PlayerDamageEvent;
+    import command.netReceive.PlayerDeathEvent;
     import command.netReceive.PlayerDeleteEvent;
     import command.netReceive.FightStartEvent;
     import command.netReceive.PlayerMoveEvent;
@@ -49,13 +51,15 @@ package net {
                 _socket.addEventListener(FlashSocketEvent.MESSAGE, socketEvent);
 
                 registerNetReceiveCommand('fightStart', FightStartEvent);
+                registerNetReceiveCommand('fightShot', FightShotEvent);
                 registerNetReceiveCommand('playerMove', PlayerMoveEvent);
                 registerNetReceiveCommand('playerAdd', PlayerAddEvent);
                 registerNetReceiveCommand('playerDelete', PlayerDeleteEvent);
                 registerNetReceiveCommand('playerShot', PlayerShotEvent);
-                registerNetReceiveCommand('fightShot', FightShotEvent);
                 registerNetReceiveCommand('playerCreateBullet', PlayerBulletCreateEvent);
                 registerNetReceiveCommand('playerBulletReady', PlayerBulletReadyEvent);
+                registerNetReceiveCommand('playerDamage', PlayerDamageEvent);
+                registerNetReceiveCommand('playerDeath', PlayerDeathEvent);
             } else {
 
                 //TODO: сделать чтобы VO умел конвертироваться в обычный Object для типизированных тестов

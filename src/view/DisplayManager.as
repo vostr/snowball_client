@@ -13,11 +13,12 @@ package view {
     import flash.events.Event;
 
     import model.valueObjects.ActionBulletCreateVO;
+    import model.valueObjects.ActionDamageVO;
 
     import model.valueObjects.ActionShotVO;
     import model.valueObjects.BulletQuantityVO;
 
-    import model.valueObjects.MoveVO;
+    import model.valueObjects.ActionMoveVO;
     import model.valueObjects.FightShotVO;
 
     import view.grid.Field;
@@ -124,7 +125,7 @@ package view {
             delete _players[id];
         }
 
-        static public function playerMove(moveVO:MoveVO):void
+        static public function playerMove(moveVO:ActionMoveVO):void
         {
             if (moveVO.path.length > 0) {
                 playerGet(moveVO.id).move = moveVO;
@@ -158,6 +159,16 @@ package view {
         static public function playerBulletQuantity(bulletQuantityVO:BulletQuantityVO):void
         {
             playerGet(bulletQuantityVO.id).bulletQuantity = bulletQuantityVO.quantity;
+        }
+
+        static public function playerDamage(dmg:ActionDamageVO):void
+        {
+            playerGet(dmg.id).damage = dmg;
+        }
+
+        static public function playerDeath(id:String):void
+        {
+            playerGet(id).death();
         }
 
     }

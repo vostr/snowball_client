@@ -12,10 +12,13 @@ import flash.geom.Point;
 public class PlayerVO extends VO {
     public var id:String;
     public var name:String;
-    public var move:MoveVO;
-    public var shot:ActionShotVO;
-    public var bulletCreate:ActionBulletCreateVO;
+    public var move:ActionMoveVO;//TODO: rename Action*
+    public var shot:ActionShotVO;//TODO: rename Action*
+    public var bulletCreate:ActionBulletCreateVO;//TODO: rename Action*
     public var bulletQuantity:Number;
+    public var damage:ActionDamageVO;//TODO: rename Action*
+    public var dead:Boolean;
+    public var health:Number;
 
     public function PlayerVO(data:Object)
     {
@@ -23,7 +26,7 @@ public class PlayerVO extends VO {
         id = data.id;
         name = data.name;
         if (data.move) {
-            move = new MoveVO(data.move);
+            move = new ActionMoveVO(data.move);
         } else {
             trace('пустой ход');
         }
@@ -34,6 +37,12 @@ public class PlayerVO extends VO {
             bulletQuantity = data.bulletQuantity;
         } else {
             bulletQuantity = 0;
+        }
+
+        dead = data.dead;
+        health = data.health;
+        if (data.damage) {
+            damage = new ActionDamageVO(data.damage);
         }
     }
 

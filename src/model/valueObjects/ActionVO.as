@@ -22,6 +22,14 @@ package model.valueObjects {
             _lengthTime = endTime - startTime;
         }
 
+        override protected function validateValues(a:Array):void
+        {
+            a.push('id');
+            a.push('startTime');
+            a.push('endTime');
+            super.validateValues(a);
+        }
+
         public function get timePastFromStart():Number
         {
             return GameModel.fight.serverTime - startTime;
@@ -32,12 +40,19 @@ package model.valueObjects {
             return _lengthTime;
         }
 
-        override protected function validateValues(a:Array):void
+        public function isNow():Boolean
         {
-            a.push('id');
-            a.push('startTime');
-            a.push('endTime');
-            super.validateValues(a);
+            return (startTime < GameModel.fight.serverTime && GameModel.fight.serverTime < endTime);
+        }
+
+        public function isStarted():Boolean
+        {
+            return (startTime < GameModel.fight.serverTime);
+        }
+
+        public function isEnded():Boolean
+        {
+            return (endTime < GameModel.fight.serverTime);
         }
     }
 }

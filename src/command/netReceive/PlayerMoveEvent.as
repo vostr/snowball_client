@@ -8,7 +8,7 @@
 package command.netReceive {
 import command.base.NetReceiveCommand;
 
-import model.valueObjects.MoveVO;
+import model.valueObjects.ActionMoveVO;
 
 import view.DisplayManager;
 
@@ -18,7 +18,7 @@ public class PlayerMoveEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        DisplayManager.playerMove(new MoveVO(_data));
+        DisplayManager.playerMove(new ActionMoveVO(_data));
     }
 }
 }

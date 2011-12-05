@@ -15,9 +15,10 @@ package view {
 
     import model.GameModel;
     import model.valueObjects.ActionBulletCreateVO;
+    import model.valueObjects.ActionDamageVO;
     import model.valueObjects.ActionShotVO;
 
-    import model.valueObjects.MoveVO;
+    import model.valueObjects.ActionMoveVO;
 
     import model.valueObjects.PlayerVO;
 
@@ -29,26 +30,38 @@ package view {
         private var _vo:PlayerVO;
 //    private var _moveVO:MoveVO;
         private var _tf:TextField;
+        private var _tfHealth:TextField;
 
         protected var _animState:String;
         static protected const ANIM_STAY:String = 'stay';
         static protected const ANIM_WALK:String = 'walk';
         static protected const ANIM_CREATE_BULLET:String = 'createBullet';
         static protected const ANIM_SHOT:String = 'shot';
+        static protected const ANIM_DAMAGE:String = 'damage';
 
         public function Player(vo:PlayerVO)
         {
             _vo = vo;
+
             _tf = new TextField();
             _tf.width = 30;
             _tf.height = 20;
-            bulletQuantity = _vo.bulletQuantity;
             addChild(_tf);
+
+            _tfHealth = new TextField();
+            _tfHealth.width = 30;
+            _tfHealth.height = 20;
+            _tfHealth.y = 20;
+            addChild(_tfHealth);
+
+            bulletQuantity = _vo.bulletQuantity;
             pos = vo.lastPathPos;
 
             addEventListener(MouseEvent.CLICK, clickEventHandler);
 
             animState = ANIM_STAY;
+
+            health = _vo.health;
         }
 
         public function clickEventHandler(e:MouseEvent):void
@@ -90,18 +103,14 @@ package view {
             if (vo.move.path.length == 1) {
                 pos = vo.move.getPointByIndex(-1);
             } else if (vo.move.path.length > 1) {
-                if (GameModel.fight.serverTime > vo.move.endTime) {
+                if (vo.move.isEnded()) {
                     pos = vo.move.getPointByIndex(-1);
-                } else if (GameModel.fight.serverTime < vo.move.startTime) {
-                    //TODO: ещё не начали движение - переделать на события
-                } else {
-                    //TODO: оптимизировать чтобы каждый раз не считалось
-                    var timePastFromStart:Number = vo.move.timePastFromStart;
-
-                    var pointFrom:Point = vo.move.getPointByIndex(Math.floor(timePastFromStart / vo.move.transitionLengthTime));
-                    var pointToIndex:Number = Math.min(Math.floor(timePastFromStart / vo.move.transitionLengthTime) + 1, vo.move.path.length - 1);
+                } else if (vo.move.isStarted()) {
+                    var pointFrom:Point = vo.move.getPointByIndex(Math.floor(vo.move.timePastFromStart / vo.move.transitionLengthTime));
+                    var pointToIndex:Number = Math.min(Math.floor(vo.move.timePastFromStart / vo.move.transitionLengthTime) + 1, vo.move.path.length - 1);
                     var pointTo:Point = vo.move.getPointByIndex(pointToIndex);
-                    var curTimePosPerc:Number = (timePastFromStart % vo.move.transitionLengthTime) / vo.move.transitionLengthTime;
+
+                    var curTimePosPerc:Number = vo.move.getCurTimePosPerc();
 
                     pointFrom = Field.convertPosToCoo(pointFrom);
                     pointTo = Field.convertPosToCoo(pointTo);
@@ -112,12 +121,14 @@ package view {
                     coo = new Point(newX, newY);
 
                     newAnim = ANIM_WALK;
+                } else {
+                    //TODO: ещё не начали движение
                 }
             }
 
             if (newAnim == ANIM_STAY) {
                 if (vo.shot) {
-                    if (vo.shot.startTime < GameModel.fight.serverTime && GameModel.fight.serverTime < vo.shot.endTime) {
+                    if (vo.shot.isNow()) {
                         newAnim = ANIM_SHOT;
                     }
                 }
@@ -125,8 +136,16 @@ package view {
 
             if (newAnim == ANIM_STAY) {
                 if (vo.bulletCreate) {
-                    if (vo.bulletCreate.startTime < GameModel.fight.serverTime && GameModel.fight.serverTime < vo.bulletCreate.endTime) {
+                    if (vo.bulletCreate.isNow()) {
                         newAnim = ANIM_CREATE_BULLET;
+                    }
+                }
+            }
+
+            if (newAnim == ANIM_STAY) {
+                if (vo.damage) {
+                    if (vo.damage.isNow()) {
+                        newAnim = ANIM_DAMAGE;
                     }
                 }
             }
@@ -134,17 +153,54 @@ package view {
             animState = newAnim;
         }
 
-        public function set move(moveVO:MoveVO):void
+        private function set animState(s:String):void
+        {
+            _animState = s;
+
+            graphics.clear();
+
+            if (this is PlayerMe) {
+                graphics.lineStyle(3, 0x00FF00);
+            } else {
+                graphics.lineStyle(3, 0xFF0000);
+            }
+
+            if (_vo.dead) {
+                graphics.beginFill(0x000000, 0.5);
+            } else {
+                switch (s) {
+                    case ANIM_STAY:
+                        graphics.beginFill(0xFFFFFF, 0.5);
+                        break;
+                    case ANIM_WALK:
+                        graphics.beginFill(0x00FF00, 0.5);
+                        break;
+                    case ANIM_CREATE_BULLET:
+                        graphics.beginFill(0xFFFF00, 0.5);
+                        break;
+                    case ANIM_SHOT:
+                        graphics.beginFill(0xFF0000, 0.5);
+                        break;
+                }
+            }
+
+            graphics.drawCircle(0, 0, 30);
+            graphics.endFill();
+        }
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        public function set move(moveVO:ActionMoveVO):void//TODO:rename func to Action*
         {
             _vo.move = moveVO;
         }
 
-        public function set shot(shotVO:ActionShotVO):void
+        public function set shot(shotVO:ActionShotVO):void//TODO:rename func to Action*
         {
             _vo.shot = shotVO;
         }
 
-        public function set bulletCreate(bulletCreateVO:ActionBulletCreateVO):void
+        public function set bulletCreate(bulletCreateVO:ActionBulletCreateVO):void//TODO:rename func to Action*
         {
             _vo.bulletCreate = bulletCreateVO;
         }
@@ -153,6 +209,25 @@ package view {
         {
             _tf.text = q.toString()
         }
+
+        public function set damage(dmg:ActionDamageVO):void//TODO:rename func to Action*
+        {
+            _vo.damage = dmg;
+            health = _vo.health - dmg.damage;
+        }
+
+        public function set health(n:Number):void
+        {
+            _vo.health = n;
+            _tfHealth.text = 'health: ' + n.toString();
+            //TODO: health animation decreasing if needed
+        }
+
+        public function death():void
+        {
+            _vo.dead = true;
+        }
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         public function get vo():PlayerVO
         {
@@ -180,31 +255,5 @@ package view {
             _vo = null;
         }
 
-        protected function set animState(s:String):void
-        {
-            _animState = s;
-
-            graphics.clear();
-            graphics.lineStyle(3, 0xFF0000);
-
-
-            switch (s) {
-                case ANIM_STAY:
-                    graphics.beginFill(0x000000, 0.5);
-                    break;
-                case ANIM_WALK:
-                    graphics.beginFill(0x00FF00, 0.5);
-                    break;
-                case ANIM_CREATE_BULLET:
-                    graphics.beginFill(0xFFFF00, 0.5);
-                    break;
-                case ANIM_SHOT:
-                    graphics.beginFill(0xFF0000, 0.5);
-                    break;
-            }
-
-            graphics.drawCircle(0, 0, 30);
-            graphics.endFill();
-        }
     }
 }
