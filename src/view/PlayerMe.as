@@ -7,28 +7,45 @@
  */
 package view {
 
-    import flash.geom.Point;
-
     import model.valueObjects.MoveVO;
 
-import model.valueObjects.PlayerVO;
+    import model.valueObjects.PlayerVO;
 
-public class PlayerMe extends Player {
-    private var _vo:PlayerVO;
-    private var _moveVO:MoveVO;
+    public class PlayerMe extends Player {
+        private var _vo:PlayerVO;
+        private var _moveVO:MoveVO;
 
-    public function PlayerMe(vo:PlayerVO) {
-        super(vo);
+        public function PlayerMe(vo:PlayerVO)
+        {
+            super(vo);
+        }
+
+        override protected function set animState(s:String):void
+        {
+            _animState = s;
+
+            graphics.clear();
+            graphics.lineStyle(3, 0x00FF00);
+
+
+            switch (s) {
+                case ANIM_STAY:
+                    graphics.beginFill(0x000000, 0.5);
+                    break;
+                case ANIM_WALK:
+                    graphics.beginFill(0x00FF00, 0.5);
+                    break;
+                case ANIM_CREATE_BULLET:
+                    graphics.beginFill(0xFFFF00, 0.5);
+                    break;
+                case ANIM_SHOT:
+                    graphics.beginFill(0xFF0000, 0.5);
+                    break;
+            }
+
+            graphics.drawCircle(0, 0, 30);
+            graphics.endFill();
+        }
+
     }
-
-    override public function drawColor():void
-    {
-        graphics.clear();
-        graphics.lineStyle(1, 0xFF0000);
-        graphics.beginFill(0x00FF00, 0.5);
-        graphics.drawCircle(0, 0, 30);
-        graphics.endFill();
-    }
-
-}
 }

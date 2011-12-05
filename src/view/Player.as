@@ -30,6 +30,12 @@ package view {
 //    private var _moveVO:MoveVO;
         private var _tf:TextField;
 
+        protected var _animState:String;
+        static protected const ANIM_STAY:String = 'stay';
+        static protected const ANIM_WALK:String = 'walk';
+        static protected const ANIM_CREATE_BULLET:String = 'createBullet';
+        static protected const ANIM_SHOT:String = 'shot';
+
         public function Player(vo:PlayerVO)
         {
             _vo = vo;
@@ -38,10 +44,11 @@ package view {
             _tf.height = 20;
             bulletQuantity = _vo.bulletQuantity;
             addChild(_tf);
-            drawColor();
             pos = vo.lastPathPos;
 
             addEventListener(MouseEvent.CLICK, clickEventHandler);
+
+            animState = ANIM_STAY;
         }
 
         public function clickEventHandler(e:MouseEvent):void
@@ -49,35 +56,37 @@ package view {
 //            Controller.execute(PlayerShotCommand, {x:_x, y:_y});
         }
 
-        public function drawColor():void
-        {
-            graphics.clear();
-            graphics.lineStyle(1, 0x00FF00);
-            graphics.beginFill(0xFF0000, 0.5);
-            graphics.drawCircle(0, 0, 30);
-            graphics.endFill();
-        }
-
-        public function drawColorShoting():void
-        {
-            graphics.clear();
-            graphics.lineStyle(1, 0x0);
-            graphics.beginFill(0xFFFFFF, 0.5);
-            graphics.drawCircle(0, 0, 30);
-            graphics.endFill();
-        }
-
-        public function drawBulletCreating():void
-        {
-            graphics.clear();
-            graphics.lineStyle(1, 0x0);
-            graphics.beginFill(0xFFFF00, 0.5);
-            graphics.drawCircle(0, 0, 30);
-            graphics.endFill();
-        }
+//        public function drawColor():void
+//        {
+//            graphics.clear();
+//            graphics.lineStyle(1, 0x00FF00);
+//            graphics.beginFill(0xFF0000, 0.5);
+//            graphics.drawCircle(0, 0, 30);
+//            graphics.endFill();
+//        }
+//
+//        public function drawColorShoting():void
+//        {
+//            graphics.clear();
+//            graphics.lineStyle(1, 0x0);
+//            graphics.beginFill(0xFFFFFF, 0.5);
+//            graphics.drawCircle(0, 0, 30);
+//            graphics.endFill();
+//        }
+//
+//        public function drawBulletCreating():void
+//        {
+//            graphics.clear();
+//            graphics.lineStyle(1, 0x0);
+//            graphics.beginFill(0xFFFF00, 0.5);
+//            graphics.drawCircle(0, 0, 30);
+//            graphics.endFill();
+//        }
 
         override public function draw():void
         {
+            var newAnim:String = ANIM_STAY;
+
             if (vo.move.path.length == 1) {
                 pos = vo.move.getPointByIndex(-1);
             } else if (vo.move.path.length > 1) {
@@ -101,28 +110,28 @@ package view {
                     var newY:Number = pointFrom.y + (pointTo.y - pointFrom.y) * curTimePosPerc;
 
                     coo = new Point(newX, newY);
+
+                    newAnim = ANIM_WALK;
                 }
             }
 
-            if (vo.shot) {
-                if (vo.shot.startTime < GameModel.fight.serverTime &&
-                        GameModel.fight.serverTime < vo.shot.endTime)
-                {
-                    drawColorShoting();
-                } else {
-                    drawColor();
+            if (newAnim == ANIM_STAY) {
+                if (vo.shot) {
+                    if (vo.shot.startTime < GameModel.fight.serverTime && GameModel.fight.serverTime < vo.shot.endTime) {
+                        newAnim = ANIM_SHOT;
+                    }
                 }
             }
 
-            if (vo.bulletCreate) {
-                if (vo.bulletCreate.startTime < GameModel.fight.serverTime &&
-                        GameModel.fight.serverTime < vo.bulletCreate.endTime)
-                {
-                    drawBulletCreating();
-                } else {
-                    drawColor();
+            if (newAnim == ANIM_STAY) {
+                if (vo.bulletCreate) {
+                    if (vo.bulletCreate.startTime < GameModel.fight.serverTime && GameModel.fight.serverTime < vo.bulletCreate.endTime) {
+                        newAnim = ANIM_CREATE_BULLET;
+                    }
                 }
             }
+
+            animState = newAnim;
         }
 
         public function set move(moveVO:MoveVO):void
@@ -169,6 +178,33 @@ package view {
         public function destroy():void
         {
             _vo = null;
+        }
+
+        protected function set animState(s:String):void
+        {
+            _animState = s;
+
+            graphics.clear();
+            graphics.lineStyle(3, 0xFF0000);
+
+
+            switch (s) {
+                case ANIM_STAY:
+                    graphics.beginFill(0x000000, 0.5);
+                    break;
+                case ANIM_WALK:
+                    graphics.beginFill(0x00FF00, 0.5);
+                    break;
+                case ANIM_CREATE_BULLET:
+                    graphics.beginFill(0xFFFF00, 0.5);
+                    break;
+                case ANIM_SHOT:
+                    graphics.beginFill(0xFF0000, 0.5);
+                    break;
+            }
+
+            graphics.drawCircle(0, 0, 30);
+            graphics.endFill();
         }
     }
 }

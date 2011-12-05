@@ -55,7 +55,8 @@ package {
             DisplayManager.init(fightContainer);
 
 //        ConnectionManager.init();
-            ConnectionManager.init('192.168.1.45:1234');
+//            ConnectionManager.init('192.168.1.45:1234');
+            ConnectionManager.init('46.182.31.12:1234');
 //        ConnectionManager.init('localhost:1234');
         }
 
