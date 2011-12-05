@@ -44,14 +44,17 @@ package view {
             _vo = vo;
 
             _tf = new TextField();
-            _tf.width = 30;
+            _tf.x = -30;
+            _tf.y = -20;
+            _tf.width = 60;
             _tf.height = 20;
             addChild(_tf);
 
             _tfHealth = new TextField();
-            _tfHealth.width = 30;
+            _tfHealth.x = -30;
+            _tfHealth.y = 0;
+            _tfHealth.width = 60;
             _tfHealth.height = 20;
-            _tfHealth.y = 20;
             addChild(_tfHealth);
 
             bulletQuantity = _vo.bulletQuantity;
@@ -69,33 +72,6 @@ package view {
 //            Controller.execute(PlayerShotCommand, {x:_x, y:_y});
         }
 
-//        public function drawColor():void
-//        {
-//            graphics.clear();
-//            graphics.lineStyle(1, 0x00FF00);
-//            graphics.beginFill(0xFF0000, 0.5);
-//            graphics.drawCircle(0, 0, 30);
-//            graphics.endFill();
-//        }
-//
-//        public function drawColorShoting():void
-//        {
-//            graphics.clear();
-//            graphics.lineStyle(1, 0x0);
-//            graphics.beginFill(0xFFFFFF, 0.5);
-//            graphics.drawCircle(0, 0, 30);
-//            graphics.endFill();
-//        }
-//
-//        public function drawBulletCreating():void
-//        {
-//            graphics.clear();
-//            graphics.lineStyle(1, 0x0);
-//            graphics.beginFill(0xFFFF00, 0.5);
-//            graphics.drawCircle(0, 0, 30);
-//            graphics.endFill();
-//        }
-
         override public function draw():void
         {
             var newAnim:String = ANIM_STAY;
@@ -106,17 +82,12 @@ package view {
                 if (vo.move.isEnded()) {
                     pos = vo.move.getPointByIndex(-1);
                 } else if (vo.move.isStarted()) {
-                    var pointFrom:Point = vo.move.getPointByIndex(Math.floor(vo.move.timePastFromStart / vo.move.transitionLengthTime));
-                    var pointToIndex:Number = Math.min(Math.floor(vo.move.timePastFromStart / vo.move.transitionLengthTime) + 1, vo.move.path.length - 1);
-                    var pointTo:Point = vo.move.getPointByIndex(pointToIndex);
-
                     var curTimePosPerc:Number = vo.move.getCurTimePosPerc();
+                    var cooFrom:Point = Field.convertPosToCoo(vo.move.getPosFrom());
+                    var cooTo:Point = Field.convertPosToCoo(vo.move.getPosTo());
 
-                    pointFrom = Field.convertPosToCoo(pointFrom);
-                    pointTo = Field.convertPosToCoo(pointTo);
-
-                    var newX:Number = pointFrom.x + (pointTo.x - pointFrom.x) * curTimePosPerc;
-                    var newY:Number = pointFrom.y + (pointTo.y - pointFrom.y) * curTimePosPerc;
+                    var newX:Number = cooFrom.x + (cooTo.x - cooFrom.x) * curTimePosPerc;
+                    var newY:Number = cooFrom.y + (cooTo.y - cooFrom.y) * curTimePosPerc;
 
                     coo = new Point(newX, newY);
 
@@ -181,6 +152,9 @@ package view {
                     case ANIM_SHOT:
                         graphics.beginFill(0xFF0000, 0.5);
                         break;
+                    case ANIM_DAMAGE:
+                        graphics.beginFill(0xFF00FF, 0.5);
+                        break;
                 }
             }
 
@@ -207,7 +181,7 @@ package view {
 
         public function set bulletQuantity(q:Number):void
         {
-            _tf.text = q.toString()
+            _tf.text = 'bullets: '+q.toString()
         }
 
         public function set damage(dmg:ActionDamageVO):void//TODO:rename func to Action*

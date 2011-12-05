@@ -46,5 +46,16 @@ package model.valueObjects {
             return (timePastFromStart % transitionLengthTime) / transitionLengthTime;
         }
 
+        public function getPosFrom():Point
+        {
+            return getPointByIndex(Math.floor(timePastFromStart / transitionLengthTime));
+        }
+
+        public function getPosTo():Point
+        {
+            var pointToIndex:Number = Math.min(Math.floor(timePastFromStart / transitionLengthTime) + 1, path.length - 1);
+            return getPointByIndex(pointToIndex);
+        }
+
     }
 }
