@@ -32,7 +32,7 @@ package model.valueObjects {
                 if (this.hasOwnProperty(s)) {
 //                    trace('   ', s, '=', JSON.encode(data[s]));
 //                    TODO: пройтись по VO-шкам и улучшить сериализацию всех объектов
-//                    TODO: сделать автоматическую тлт тут всё прописывать?
+//                    TODO: сделать автоматическую или тут всё прописывать?
 //                    trace(this[s]);
 //                    trace(this[s] is Point);
                     if (s == 'startPoint' || s == 'endPoint') {

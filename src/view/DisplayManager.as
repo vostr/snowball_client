@@ -34,6 +34,7 @@ package view {
         static private var _shots:Array;
         static private var _shotsToRemove:Array;
 
+        //TODO: rename to Fight, make not static
         static public function init(sprite:Sprite):void
         {
             _root = sprite;

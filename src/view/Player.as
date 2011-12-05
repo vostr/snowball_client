@@ -77,6 +77,7 @@ package view {
             var newAnim:String = ANIM_STAY;
 
             if (vo.move.path.length == 1) {
+                //движение уже закончино
                 pos = vo.move.getPointByIndex(-1);
             } else if (vo.move.path.length > 1) {
                 if (vo.move.isEnded()) {
@@ -93,7 +94,7 @@ package view {
 
                     newAnim = ANIM_WALK;
                 } else {
-                    //TODO: ещё не начали движение
+                    //ещё не начали движение
                 }
             }
 

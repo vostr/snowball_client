@@ -78,8 +78,7 @@ public class FightVO extends VO {
         return _myId;
     }
 
-    //TODO:
-    //playerGet(id:String)
+    //TODO: playerGet(id:String)
 
 }
 }

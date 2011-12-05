@@ -6,9 +6,16 @@ package {
     import flash.events.Event;
     import flash.system.System;
 
+    import gui.LoginWindowContent;
+    import gui.LoginWindowSettings;
+
     import net.opengames.client.gui.factory.GUIFactory;
+    import net.opengames.client.gui.window.base.BaseWindow;
+    import net.opengames.client.gui.window.base.BaseWindowSettings;
 
     import net.opengames.client.gui.window.core.LayerManager;
+    import net.opengames.client.gui.window.core.WindowManager;
+    import net.opengames.client.gui.window.custom.DefaultWindow;
 
     import view.DisplayManager;
 
@@ -55,9 +62,11 @@ package {
             DisplayManager.init(fightContainer);
 
 //        ConnectionManager.init();
-            ConnectionManager.init('192.168.1.41:1234');
+//            ConnectionManager.init('192.168.1.41:1234');
 //            ConnectionManager.init('46.182.31.12:1234');
 //        ConnectionManager.init('localhost:1234');
+
+            WindowManager.addWindow(new DefaultWindow(new LoginWindowSettings(), new LoginWindowContent('192.168.1.41:1234')))
         }
 
 
