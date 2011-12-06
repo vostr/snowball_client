@@ -16,7 +16,6 @@ public class FightVO extends VO {
     private var _myId:String;
     private var _field:FieldVO;
     private var _players:Object = {};
-//    private var _shots:Array = [];
 
     public function FightVO(data:Object):void
     {
@@ -24,19 +23,15 @@ public class FightVO extends VO {
 
         super('FightVO', null);
 
-//        trace(data['timestamp']);
         _serverTimeStamp = data['timestamp'];
         _localTimeStamp = getTimer();
 
         _myId = data['myId'];
 
-//        trace(JSON.encode(_data['field']));
         _field = new FieldVO(data['field']);
         Fight.instance.fieldBuild(_field);
 
         for each(var s:Object in data['players']) {
-//            trace(JSON.encode(s));
-//            Controller.execute(AddPlayerEvent, s);
             playerAdd(new PlayerVO(s));
         }
 
@@ -69,7 +64,6 @@ public class FightVO extends VO {
     }
 
     public function get serverTime():Number {
-//        var currDate:Date = new Date(Number(YOUR_TIMESTAMP_HERE)*1000);
         return _serverTimeStamp + getTimer() - _localTimeStamp;
     }
 
@@ -77,8 +71,6 @@ public class FightVO extends VO {
     {
         return _myId;
     }
-
-    //TODO: playerGet(id:String)
 
 }
 }

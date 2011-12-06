@@ -19,8 +19,6 @@ public class PlayerShotEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        //TODO:переделать на модель?
-        //(GameModel.fight.playerGet(playerId) as PlayerVO)
         Fight.instance.playerShot(new ActionShotVO(_data['action']));
         Fight.instance.playerBulletQuantity(new BulletQuantityVO(_data['quantity']));
     }

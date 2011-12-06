@@ -79,8 +79,7 @@ package view.grid {
 
         public function mouseClick(e:MouseEvent):void
         {
-//      Main.getNet().sendRequest(index.toString());
-            //TODO:типизировать исходящие события
+            //надо ли?... типизировать исходящие события
             if (e.shiftKey) {
                 Controller.execute(PlayerCreateBulletCommand, {});
             } else if (e.ctrlKey) {
