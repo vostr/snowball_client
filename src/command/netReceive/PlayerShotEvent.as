@@ -11,7 +11,7 @@ import command.base.NetReceiveCommand;
     import model.valueObjects.ActionShotVO;
     import model.valueObjects.BulletQuantityVO;
 
-    import view.Game;
+    import view.Fight;
 
 public class PlayerShotEvent extends NetReceiveCommand{
     public function PlayerShotEvent(data:Object) {
@@ -21,8 +21,8 @@ public class PlayerShotEvent extends NetReceiveCommand{
     override public function execute():void {
         //TODO:переделать на модель?
         //(GameModel.fight.playerGet(playerId) as PlayerVO)
-        Game.instance.playerShot(new ActionShotVO(_data['action']));
-        Game.instance.playerBulletQuantity(new BulletQuantityVO(_data['quantity']));
+        Fight.instance.playerShot(new ActionShotVO(_data['action']));
+        Fight.instance.playerBulletQuantity(new BulletQuantityVO(_data['quantity']));
     }
 }
 }

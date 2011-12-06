@@ -10,7 +10,7 @@ import com.adobe.serialization.json.JSON;
 
 import command.base.BaseCommand;
 
-import net.SocketCommandConnector;
+import net.SocketConnector;
 
 public class NetSendCommand extends BaseCommand {
     private var _cmd:String;
@@ -22,7 +22,7 @@ public class NetSendCommand extends BaseCommand {
 
     override public function execute():void {
         trace('net send', _cmd, JSON.encode(_data));
-        SocketCommandConnector.send(_cmd, _data);
+        SocketConnector.send(_cmd, _data);
     }
 }
 }

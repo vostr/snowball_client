@@ -17,9 +17,9 @@ package {
     import net.opengames.client.gui.window.core.WindowManager;
     import net.opengames.client.gui.window.custom.DefaultWindow;
 
-    import view.Game;
+    import view.Fight;
 
-    import net.SocketCommandConnector;
+    import net.SocketConnector;
 
     public class Snowball_client extends Sprite {
 
@@ -59,7 +59,7 @@ package {
             addChild(layerManagerContainer);
             LayerManager.init(layerManagerContainer, stage);
 
-            Game.init(fightContainer);
+            Fight.init(fightContainer);
 
 //        ConnectionManager.init();
 //            ConnectionManager.init('192.168.1.41:1234');

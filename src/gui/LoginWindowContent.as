@@ -7,7 +7,7 @@
  */
 package gui {
     import command.Controller;
-    import command.game.FightStartCommand;
+    import command.game.FightStartConnectCommand;
 
     import flash.events.MouseEvent;
 
@@ -36,7 +36,7 @@ package gui {
 
         private function loginHandler(e:MouseEvent):void
         {
-            Controller.execute(FightStartCommand, hostTF.text);
+            Controller.execute(FightStartConnectCommand, hostTF.text);
             window.close();
         }
 

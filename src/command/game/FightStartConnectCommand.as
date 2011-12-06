@@ -8,17 +8,19 @@
 package command.game {
     import command.base.BaseCommand;
 
-    import net.SocketCommandConnector;
+    import net.SocketConnector;
 
-    public class FightStartCommand extends BaseCommand {
-        public function FightStartCommand(data:Object)
+    import view.Fight;
+
+    public class FightStartConnectCommand extends BaseCommand {
+        public function FightStartConnectCommand(data:Object)
         {
             super(data);
         }
 
         override public function execute():void
         {
-            SocketCommandConnector.init(_data as String);
+            new SocketConnector(_data.toString());
         }
     }
 }

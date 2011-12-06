@@ -26,18 +26,46 @@ package net {
 
     import net.opengames.client.gui.factory.GUIFactory;
 
-    import view.Game;
+    import view.Fight;
 
-    public class SocketCommandConnector {
-        static private var _socket:FlashSocket;
-        static private var _host:String;
-
+    public class SocketConnector {
         static public const CMD_SEND_PLAYER_MOVE:String = 'playerMove';
         static public const CMD_SEND_PLAYER_SHOT:String = 'playerShot';
         static public const CMD_SEND_PLAYER_CREATE_BULLET:String = 'playerCreateBullet';
 
-        static public function init(host:String = ''):void
+        static private var _instance:SocketConnector;
+
+        private var _socket:FlashSocket;
+        private var _host:String;
+
+        static public function get instance():SocketConnector
         {
+            return _instance;
+        }
+
+        static public function send(cmd:String, obj:Object):void
+        {
+            if (!instance) {
+                trace('SocketConnector.send: no instance');
+            }
+            instance.send(cmd, obj);
+        }
+
+        public function destroy():void
+        {
+            //disconnect...
+            _socket = null;
+            _instance = null;
+        }
+
+        public function SocketConnector(host:String = ''):void
+        {
+            if (instance) {
+                trace('SocketConnector.constructor: instance is alreade created');
+            }
+
+            _instance = this;
+
             _host = host;
 
             if (host.length > 0) {
@@ -97,19 +125,19 @@ package net {
             }
         }
 
-        static private function registerNetReceiveCommand(eventName:String, controller:Class):void
+        private function registerNetReceiveCommand(eventName:String, controller:Class):void
         {
             var bridge:NetReceiveCommandBridge = new NetReceiveCommandBridge(eventName, controller);
             _socket.addEventListener(bridge.eventName, bridge.callBack);
         }
 
-        static public function send(cmd:String, obj:Object):void
+        private function send(cmd:String, obj:Object):void
         {
             if (_host.length > 0) {
                 _socket.send(obj, cmd);
             } else {
                 trace('SEND CMD:', cmd, JSON.encode(obj));
-                var prevPath:Array = Game.instance.playerGet(GameModel.fight.myId).vo.move.path;
+                var prevPath:Array = Fight.instance.playerGet(GameModel.fight.myId).vo.move.path;
                 if (cmd == CMD_SEND_PLAYER_MOVE) {
                     Controller.execute(PlayerMoveEvent, {
                         id:GameModel.fight.myId,
@@ -124,7 +152,7 @@ package net {
             }
         }
 
-        static private function socketEvent(e:FlashSocketEvent):void
+        private function socketEvent(e:FlashSocketEvent):void
         {
             trace('event', e.type);
             if (e.type == 'connectError') {

@@ -12,12 +12,15 @@ import model.GameModel;
 
 import model.valueObjects.FightVO;
 
-public class FightStartEvent extends NetReceiveCommand{
+    import view.Fight;
+
+    public class FightStartEvent extends NetReceiveCommand{
     public function FightStartEvent(data:Object) {
         super(data);
     }
 
     override public function execute():void {
+        new Fight();
         GameModel.fight = new FightVO(_data);
     }
 }

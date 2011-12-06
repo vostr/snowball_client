@@ -10,7 +10,7 @@ import command.base.NetReceiveCommand;
 
     import model.valueObjects.ActionDamageVO;
 
-    import view.Game;
+    import view.Fight;
 
 public class PlayerDamageEvent extends NetReceiveCommand{
     public function PlayerDamageEvent(data:Object) {
@@ -18,7 +18,7 @@ public class PlayerDamageEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        Game.instance.playerDamage(new ActionDamageVO(_data));
+        Fight.instance.playerDamage(new ActionDamageVO(_data));
     }
 }
 }

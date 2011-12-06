@@ -8,7 +8,7 @@
 package model.valueObjects {
 import flash.utils.getTimer;
 
-import view.Game;
+import view.Fight;
 
 public class FightVO extends VO {
     private var _serverTimeStamp:Number;
@@ -32,7 +32,7 @@ public class FightVO extends VO {
 
 //        trace(JSON.encode(_data['field']));
         _field = new FieldVO(data['field']);
-        Game.instance.fieldBuild(_field);
+        Fight.instance.fieldBuild(_field);
 
         for each(var s:Object in data['players']) {
 //            trace(JSON.encode(s));
@@ -49,20 +49,20 @@ public class FightVO extends VO {
     public function playerAdd(playerVO:PlayerVO):void {
         _players[playerVO.id] = playerVO;
         if (playerVO.id == _myId) {
-            Game.instance.playerMeCreate(playerVO);
+            Fight.instance.playerMeCreate(playerVO);
         } else {
-            Game.instance.playerCreate(playerVO);
+            Fight.instance.playerCreate(playerVO);
         }
     }
 
     public function fightShot(shotVO:FightShotVO):void
     {
-        Game.instance.fightShot(shotVO);
+        Fight.instance.fightShot(shotVO);
     }
 
     public function playerDelete(id:String):void
     {
-        Game.instance.playerDelete(id);
+        Fight.instance.playerDelete(id);
         (_players[id] as PlayerVO).destroy();
         _players[id] = null;
         delete _players[id];

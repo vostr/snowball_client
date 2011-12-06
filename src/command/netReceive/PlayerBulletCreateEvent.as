@@ -13,7 +13,7 @@ import model.GameModel;
 
     import model.valueObjects.PlayerVO;
 
-    import view.Game;
+    import view.Fight;
 
     public class PlayerBulletCreateEvent extends NetReceiveCommand{
     public function PlayerBulletCreateEvent(data:Object) {
@@ -21,7 +21,7 @@ import model.GameModel;
     }
 
     override public function execute():void {
-        Game.instance.playerBulletCreate(new ActionBulletCreateVO(_data));
+        Fight.instance.playerBulletCreate(new ActionBulletCreateVO(_data));
     }
 }
 }

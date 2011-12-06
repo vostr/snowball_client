@@ -27,9 +27,9 @@ package view {
 
     import model.valueObjects.PlayerVO;
 
-    public class Game extends BaseSprite{
+    public class Fight extends BaseSprite{
         static private var _root:Sprite;
-        static private var _instance:Game;
+        static private var _instance:Fight;
 
         private var _players:Object;//Player
         private var _field:Field;
@@ -42,12 +42,12 @@ package view {
             _root = sprite;
         }
 
-        static public function get instance():Game
+        static public function get instance():Fight
         {
             return _instance;
         }
 
-        public function Game():void
+        public function Fight():void
         {
             if (_instance) {
                 trace('Instance is created already');
