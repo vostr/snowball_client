@@ -39,16 +39,11 @@ package {
             stage.scaleMode = StageScaleMode.NO_SCALE;
             stage.frameRate = 60;
 
-            //TODO: выводить всю инфу о памяти, о фпс, график
-//        System.freeMemory
-//        System.totalMemory
-//        System.totalMemoryNumber
-            //TODO: сделать чтобы можно было тайминги выводить в дебуг для оптимизации
-
-            //TODO: сделать обвязку, в которой коннект и создаётся игра, если сервер отлетает или юзер дохнет - выкидываем в этот скрин
-            //потом тут будет игра не боевого режима
-
+            //TODO: выводить всю инфу о памяти, о фпс, график System.freeMemory, System.totalMemory, System.totalMemoryNumber
             //TODO: показывать лаги сети, сделать пинги
+            //TODO: сделать чтобы можно было тайминги выводить в дебуг для оптимизации
+            //TODO: сделать обвязку, в которой коннект и создаётся игра, если сервер отлетает или юзер дохнет - выкидываем в этот скрин
+            //TODO: потом тут будет игра не боевого режима
 
             LocalStore.init('snowballs1');
 
@@ -63,12 +58,6 @@ package {
             LayerManager.init(layerManagerContainer, stage);
 
             Fight.init(fightContainer);
-
-
-//        ConnectionManager.init();
-//            ConnectionManager.init('192.168.1.41:1234');
-//            ConnectionManager.init('46.182.31.12:1234');
-//        ConnectionManager.init('localhost:1234');
 
             WindowManager.addWindow(new DefaultWindow(new LoginWindowSettings(), new LoginWindowContent()))
         }
