@@ -10,6 +10,7 @@ package {
     import gui.LoginWindowSettings;
 
     import net.opengames.client.gui.factory.GUIFactory;
+    import net.opengames.client.gui.utils.LocalStore;
     import net.opengames.client.gui.window.base.BaseWindow;
     import net.opengames.client.gui.window.base.BaseWindowSettings;
 
@@ -49,6 +50,8 @@ package {
 
             //TODO: показывать лаги сети, сделать пинги
 
+            LocalStore.init('snowballs1');
+
             var fightContainer:Sprite = new Sprite();
             addChild(fightContainer);
 
@@ -61,12 +64,13 @@ package {
 
             Fight.init(fightContainer);
 
+
 //        ConnectionManager.init();
 //            ConnectionManager.init('192.168.1.41:1234');
 //            ConnectionManager.init('46.182.31.12:1234');
 //        ConnectionManager.init('localhost:1234');
 
-            WindowManager.addWindow(new DefaultWindow(new LoginWindowSettings(), new LoginWindowContent('46.182.31.12:1234')))
+            WindowManager.addWindow(new DefaultWindow(new LoginWindowSettings(), new LoginWindowContent()))
         }
 
 
