@@ -35,8 +35,11 @@ package view {
         private var _field:Field;
         private var _shots:Array;
         private var _shotsToRemove:Array;
+        private var _me:PlayerMe;
 
-        //TODO: rename to Fight, make not static
+        private var fieldContainer:Sprite;
+        private var fieldMask:BaseSprite;
+
         static public function init(sprite:Sprite):void
         {
             _root = sprite;
@@ -58,6 +61,11 @@ package view {
             _players = {};
             _shots = [];
             _shotsToRemove = [];
+
+            addChild(fieldContainer = new Sprite());
+            addChild(fieldMask = new BaseSprite());
+            fieldMask.drawOutLine();
+            fieldContainer.mask = fieldMask;
         }
 
         public function destroy():void
@@ -65,6 +73,10 @@ package view {
             _instance = null;
             _root.removeChild(this);
             _root.removeEventListener(Event.ENTER_FRAME, enterFrame);
+
+            //TODO: destroy bullets
+            //TODO: destroy players
+            //TODO: destroy field
         }
 
         private function enterFrame(e:Event):void
@@ -96,34 +108,61 @@ package view {
                 }
             }
 
-            //TODO: перенести удаление снежка на событие, коотрое будет диспатчится из снежка, на которое надо подписываться
-            for (var i:Number = _shotsToRemove.length-1; i >= 0; i--) {
+             for (var i:Number = _shotsToRemove.length-1; i >= 0; i--) {
                 var shot:SnowBall = _shots[_shotsToRemove[i]];
-                removeChild(shot);
+                fieldContainer.removeChild(shot);
                 shot.destroy();
                 _shots.splice(_shotsToRemove[i], 1);
             }
             _shotsToRemove = [];
+
+            // screen slide
+            var side:uint = 5;
+            fieldMask.x = fieldMask.y = side;
+            fieldMask.width = stage.stageWidth - side*2;
+            fieldMask.height = stage.stageHeight - side*2;
+            fieldMask.draw();
+
+            if (fieldContainer.width < fieldMask.width) {
+                fieldContainer.x = fieldMask.x + (fieldMask.width - fieldContainer.width) / 2;
+            } else {
+                fieldContainer.x = fieldMask.x + fieldMask.width/2 - _me.x;
+                if (fieldContainer.x > fieldMask.x) {
+                    fieldContainer.x = fieldMask.x;
+                } else if (fieldContainer.x + fieldContainer.width < fieldMask.x + fieldMask.width) {
+                    fieldContainer.x = fieldMask.x + fieldMask.width - fieldContainer.width;
+                }
+            }
+            if (fieldContainer.height < fieldMask.height) {
+                fieldContainer.y = fieldMask.y + (fieldMask.height - fieldContainer.height) / 2;
+            } else {
+                fieldContainer.y = fieldMask.y + fieldMask.height/2 - _me.y;
+                if (fieldContainer.y > fieldMask.y) {
+                    fieldContainer.y = fieldMask.y;
+                } else if (fieldContainer.y + fieldContainer.height < fieldMask.y + fieldMask.height) {
+                    fieldContainer.y = fieldMask.y + fieldMask.height - fieldContainer.height;
+                }
+            }
         }
 
         public function fieldBuild(vo:FieldVO):void
         {
             _field = new Field(vo);
-            addChild(_field);
+            fieldContainer.addChild(_field);
         }
 
         public function playerMeCreate(vo:PlayerVO):void
         {
-            var player:PlayerMe = new PlayerMe(vo);
-            _players[vo.id] = player;
-            addChild(player);
+            _me = new PlayerMe(vo);
+            _players[vo.id] = _me;
+            fieldContainer.addChild(_me);
         }
 
         public function playerCreate(vo:PlayerVO):void
         {
             var player:Player = new Player(vo);
             _players[vo.id] = player;
-            addChild(player);
+            fieldContainer.addChild(player);
         }
 
         public function playerGet(id:String):Player
@@ -133,7 +172,7 @@ package view {
 
         public function playerDelete(id:String):void
         {
-            removeChild(playerGet(id));
+            fieldContainer.removeChild(playerGet(id));
             playerGet(id).destroy();
             _players[id] = null;
             delete _players[id];
@@ -155,14 +194,14 @@ package view {
 
         public function fightShot(shotVO:FightShotVO):void
         {
-            //TODO:переделать создание на событе по времени, если создание происходит в будущем
-            //если создавать надо уже сейчас - сраз создаём
+            //переделать создание на событе по времени, если создание происходит в будущем
+            //если создавать надо уже сейчас - сразу создаём
             //при этом снежок сразу же создаётся видимым
             //нене... создание сразу же, но активируется и делается visible по событию само внутри снежка
             //и в draw если enabled, то вся хуйня, а enabled включается по таймеру или сразу же
             var shot:SnowBall = new SnowBall(shotVO);
             _shots.push(shot);
-            addChild(shot);
+            fieldContainer.addChild(shot);
         }
 
         public function playerBulletCreate(actionBulletCreateVO:ActionBulletCreateVO):void
