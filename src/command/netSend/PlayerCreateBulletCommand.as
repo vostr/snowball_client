@@ -8,12 +8,12 @@
 package command.netSend {
 import command.base.NetSendCommand;
 
-    import net.ConnectionManager;
+    import net.SocketCommandConnector;
 
     public class PlayerCreateBulletCommand extends NetSendCommand {
 
     public function PlayerCreateBulletCommand(data:Object) {
-        super(ConnectionManager.CMD_SEND_PLAYER_CREATE_BULLET, {});
+        super(SocketCommandConnector.CMD_SEND_PLAYER_CREATE_BULLET, {});
     }
 
 }

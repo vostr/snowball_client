@@ -8,7 +8,7 @@
 package command.game {
     import command.base.BaseCommand;
 
-    import net.ConnectionManager;
+    import net.SocketCommandConnector;
 
     public class FightStartCommand extends BaseCommand {
         public function FightStartCommand(data:Object)
@@ -18,7 +18,7 @@ package command.game {
 
         override public function execute():void
         {
-            ConnectionManager.init(_data as String);
+            SocketCommandConnector.init(_data as String);
         }
     }
 }

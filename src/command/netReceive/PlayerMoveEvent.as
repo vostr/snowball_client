@@ -10,7 +10,7 @@ import command.base.NetReceiveCommand;
 
 import model.valueObjects.ActionMoveVO;
 
-import view.DisplayManager;
+import view.Game;
 
 public class PlayerMoveEvent extends NetReceiveCommand{
     public function PlayerMoveEvent(data:Object) {
@@ -18,7 +18,7 @@ public class PlayerMoveEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        DisplayManager.playerMove(new ActionMoveVO(_data));
+        Game.instance.playerMove(new ActionMoveVO(_data));
     }
 }
 }

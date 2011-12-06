@@ -26,9 +26,9 @@ package net {
 
     import net.opengames.client.gui.factory.GUIFactory;
 
-    import view.DisplayManager;
+    import view.Game;
 
-    public class ConnectionManager {
+    public class SocketCommandConnector {
         static private var _socket:FlashSocket;
         static private var _host:String;
 
@@ -109,7 +109,7 @@ package net {
                 _socket.send(obj, cmd);
             } else {
                 trace('SEND CMD:', cmd, JSON.encode(obj));
-                var prevPath:Array = DisplayManager.playerGet(GameModel.fight.myId).vo.move.path;
+                var prevPath:Array = Game.instance.playerGet(GameModel.fight.myId).vo.move.path;
                 if (cmd == CMD_SEND_PLAYER_MOVE) {
                     Controller.execute(PlayerMoveEvent, {
                         id:GameModel.fight.myId,

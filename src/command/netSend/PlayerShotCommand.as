@@ -8,12 +8,12 @@
 package command.netSend {
 import command.base.NetSendCommand;
 
-    import net.ConnectionManager;
+    import net.SocketCommandConnector;
 
     public class PlayerShotCommand extends NetSendCommand {
 
     public function PlayerShotCommand(data:Object) {
-        super(ConnectionManager.CMD_SEND_PLAYER_SHOT, data);
+        super(SocketCommandConnector.CMD_SEND_PLAYER_SHOT, data);
     }
 
 }

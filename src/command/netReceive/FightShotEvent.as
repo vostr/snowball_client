@@ -10,7 +10,7 @@ import command.base.NetReceiveCommand;
 
     import model.valueObjects.FightShotVO;
 
-    import view.DisplayManager;
+    import view.Game;
 
 public class FightShotEvent extends NetReceiveCommand{
     public function FightShotEvent(data:Object) {
@@ -18,7 +18,7 @@ public class FightShotEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        DisplayManager.fightShot(new FightShotVO(_data));
+        Game.instance.fightShot(new FightShotVO(_data));
     }
 }
 }

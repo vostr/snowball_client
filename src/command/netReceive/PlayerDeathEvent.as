@@ -8,7 +8,7 @@
 package command.netReceive {
 import command.base.NetReceiveCommand;
 
-    import view.DisplayManager;
+    import view.Game;
 
 public class PlayerDeathEvent extends NetReceiveCommand{
     public function PlayerDeathEvent(data:Object) {
@@ -16,7 +16,7 @@ public class PlayerDeathEvent extends NetReceiveCommand{
     }
 
     override public function execute():void {
-        DisplayManager.playerDeath(_data.id);
+        Game.instance.playerDeath(_data.id);
     }
 }
 }
